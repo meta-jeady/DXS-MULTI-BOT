@@ -20,8 +20,6 @@ app.use(express.static(path.join(__dirname, 'public')));
 const PORT = process.env.PORT || 3000;
 
 // ===== ADAPTÉ POUR RENDER =====
-// Sur Render, mets la variable d'environnement SESSIONS_DIR 
-// vers le chemin de ton Persistent Disk (ex: /opt/render/project/src/sessions)
 const SESSIONS_DIR = process.env.SESSIONS_DIR || './sessions';
 
 const PREFIX = '.';
@@ -41,15 +39,12 @@ async function startSession(number) {
     }
 
     const { state, saveCreds } = await useMultiFileAuthState(sessionPath);
-    
-    // Version WhatsApp à jour (important)
     const { version } = await fetchLatestBaileysVersion();
 
     const sock = makeWASocket({
         version,
         logger: pino({ level: 'silent' }),
         auth: state,
-        // Browser canonique → obligatoire pour que le pairing code fonctionne
         browser: ['Ubuntu', 'Chrome', '22.04.4'],
         printQRInTerminal: false,
         markOnlineOnConnect: false,
@@ -110,7 +105,7 @@ async function startSession(number) {
                 || msg.message.videoMessage?.caption 
                 || '';
 
-            // ===== ANTI-LIEN =====
+            // ===== ANTI-LIEN (CORRIGÉ) =====
             if (sessions[number]?.antilink && isGroup && text && /https?:\/\/|www\./i.test(text)) {
                 const metadata = await sock.groupMetadata(from);
                 const participant = metadata.participants.find(p => getNumber(p.id) === senderNum);
@@ -365,7 +360,7 @@ async function startSession(number) {
     return sock;
 }
 
-// Recharge les sessions existantes au démarrage
+// Recharge les sessions existantes
 if (fs.existsSync(SESSIONS_DIR)) {
     fs.readdirSync(SESSIONS_DIR).forEach(n => {
         try {
@@ -377,7 +372,7 @@ if (fs.existsSync(SESSIONS_DIR)) {
     });
 }
 
-// ===== API PAIRING (corrigée) =====
+// ===== API PAIRING =====
 app.post('/api/pair', async (req, res) => {
     let { number } = req.body;
     if (!number) return res.status(400).json({ error: 'Numéro requis' });
@@ -391,15 +386,10 @@ app.post('/api/pair', async (req, res) => {
     const sessionPath = path.join(SESSIONS_DIR, number);
 
     try {
-        // Nettoyage de l'ancienne session
         if (fs.existsSync(sessionPath)) {
-            try {
-                fs.rmSync(sessionPath, { recursive: true, force: true });
-            } catch {}
+            try { fs.rmSync(sessionPath, { recursive: true, force: true }); } catch {}
             if (sessions[number]) {
-                try {
-                    sessions[number].sock?.end?.(true);
-                } catch {}
+                try { sessions[number].sock?.end?.(true); } catch {}
                 delete sessions[number];
             }
             await new Promise(r => setTimeout(r, 2000));
@@ -408,11 +398,8 @@ app.post('/api/pair', async (req, res) => {
         console.log(`🔄 Démarrage session pour ${number}...`);
         const sock = await startSession(number);
 
-        // Attend que le socket soit prêt
         await new Promise((resolve, reject) => {
-            const timeout = setTimeout(() => {
-                reject(new Error('Timeout : le socket n\'est pas prêt'));
-            }, 20000);
+            const timeout = setTimeout(() => reject(new Error('Timeout : le socket n\'est pas prêt')), 20000);
 
             const checkReady = () => {
                 if (sock.authState?.creds && !sock.authState.creds.registered) {
@@ -422,20 +409,14 @@ app.post('/api/pair', async (req, res) => {
             };
 
             sock.ev.on('connection.update', (u) => {
-                if (u.qr || u.connection === 'connecting') {
-                    checkReady();
-                }
+                if (u.qr || u.connection === 'connecting') checkReady();
             });
 
-            // Fallback
             setTimeout(checkReady, 4000);
         });
 
         if (sock.authState.creds.registered) {
-            return res.json({ 
-                message: 'Déjà connecté', 
-                registered: true 
-            });
+            return res.json({ message: 'Déjà connecté', registered: true });
         }
 
         console.log(`📲 Demande du pairing code pour ${number}...`);
@@ -451,9 +432,7 @@ app.post('/api/pair', async (req, res) => {
 
     } catch (e) {
         console.error('Erreur pairing:', e);
-        res.status(500).json({ 
-            error: e.message || 'Erreur lors de la génération du code' 
-        });
+        res.status(500).json({ error: e.message || 'Erreur lors de la génération du code' });
     }
 });
 
