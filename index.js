@@ -4,7 +4,9 @@ const {
     useMultiFileAuthState, 
     DisconnectReason, 
     downloadMediaMessage,
-    fetchLatestBaileysVersion 
+    fetchLatestBaileysVersion,
+    makeCacheableSignalKeyStore,
+    Browsers
 } = require('@whiskeysockets/baileys');
 const pino = require('pino');
 const fs = require('fs');
@@ -18,10 +20,7 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
 const PORT = process.env.PORT || 3000;
-
-// ===== ADAPTÉ POUR RENDER =====
 const SESSIONS_DIR = process.env.SESSIONS_DIR || './sessions';
-
 const PREFIX = '.';
 const sessions = {};
 const warnings = {};
@@ -44,13 +43,18 @@ async function startSession(number) {
     const sock = makeWASocket({
         version,
         logger: pino({ level: 'silent' }),
-        auth: state,
-        browser: ['Ubuntu', 'Chrome', '22.04.4'],
         printQRInTerminal: false,
+        browser: Browsers.macOS('Safari'), // ← très important pour le pairing
+        auth: {
+            creds: state.creds,
+            keys: makeCacheableSignalKeyStore(state.keys, pino({ level: 'silent' }))
+        },
         markOnlineOnConnect: false,
         syncFullHistory: false,
         connectTimeoutMs: 60000,
         defaultQueryTimeoutMs: 60000,
+        keepAliveIntervalMs: 30000,
+        generateHighQualityLinkPreview: true,
     });
 
     sessions[number] = { 
@@ -61,20 +65,23 @@ async function startSession(number) {
 
     sock.ev.on('creds.update', saveCreds);
 
-    sock.ev.on('connection.update', async (u) => {
-        if (u.connection === 'open') {
-            console.log(`✅ CONNECTÉ: ${number}`);
+    sock.ev.on('connection.update', async (update) => {
+        const { connection, lastDisconnect, qr } = update;
+
+        if (connection === 'open') {
+            console.log(`✅ CONNECTÉ AVEC SUCCÈS: ${number}`);
             sessions[number].botJid = sock.user.id;
         }
 
-        if (u.connection === 'close') {
-            const statusCode = u.lastDisconnect?.error?.output?.statusCode;
+        if (connection === 'close') {
+            const statusCode = lastDisconnect?.error?.output?.statusCode;
             const shouldReconnect = statusCode !== DisconnectReason.loggedOut;
 
             console.log(`❌ Déconnecté ${number} | Code: ${statusCode}`);
 
+            // 515 = normal après pairing → on reconnecte
             if (shouldReconnect) {
-                console.log(`🔄 Reconnexion de ${number} dans 3s...`);
+                console.log(`🔄 Reconnexion de ${number} dans 3 secondes...`);
                 setTimeout(() => startSession(number), 3000);
             } else {
                 delete sessions[number];
@@ -105,7 +112,7 @@ async function startSession(number) {
                 || msg.message.videoMessage?.caption 
                 || '';
 
-            // ===== ANTI-LIEN (CORRIGÉ) =====
+            // Anti-lien
             if (sessions[number]?.antilink && isGroup && text && /https?:\/\/|www\./i.test(text)) {
                 const metadata = await sock.groupMetadata(from);
                 const participant = metadata.participants.find(p => getNumber(p.id) === senderNum);
@@ -117,9 +124,7 @@ async function startSession(number) {
                 warnings[warnKey] = (warnings[warnKey] || 0) + 1;
                 const count = warnings[warnKey];
 
-                try {
-                    await sock.sendMessage(from, { delete: msg.key });
-                } catch {}
+                try { await sock.sendMessage(from, { delete: msg.key }); } catch {}
 
                 if (count < 3) {
                     await sock.sendMessage(from, {
@@ -360,7 +365,7 @@ async function startSession(number) {
     return sock;
 }
 
-// Recharge les sessions existantes
+// Recharge les sessions au démarrage
 if (fs.existsSync(SESSIONS_DIR)) {
     fs.readdirSync(SESSIONS_DIR).forEach(n => {
         try {
@@ -372,7 +377,7 @@ if (fs.existsSync(SESSIONS_DIR)) {
     });
 }
 
-// ===== API PAIRING =====
+// ===== API PAIRING CORRIGÉE =====
 app.post('/api/pair', async (req, res) => {
     let { number } = req.body;
     if (!number) return res.status(400).json({ error: 'Numéro requis' });
@@ -380,12 +385,13 @@ app.post('/api/pair', async (req, res) => {
     number = number.replace(/\D/g, '');
 
     if (number.length < 10 || number.length > 15) {
-        return res.status(400).json({ error: 'Numéro invalide (ajoute l\'indicatif pays)' });
+        return res.status(400).json({ error: 'Numéro invalide (ex: 2376XXXXXXXX)' });
     }
 
     const sessionPath = path.join(SESSIONS_DIR, number);
 
     try {
+        // Nettoyage propre de l'ancienne session
         if (fs.existsSync(sessionPath)) {
             try { fs.rmSync(sessionPath, { recursive: true, force: true }); } catch {}
             if (sessions[number]) {
@@ -395,39 +401,37 @@ app.post('/api/pair', async (req, res) => {
             await new Promise(r => setTimeout(r, 2000));
         }
 
-        console.log(`🔄 Démarrage session pour ${number}...`);
+        console.log(`🔄 Création de la session pour ${number}...`);
         const sock = await startSession(number);
 
-        await new Promise((resolve, reject) => {
-            const timeout = setTimeout(() => reject(new Error('Timeout : le socket n\'est pas prêt')), 20000);
-
-            const checkReady = () => {
-                if (sock.authState?.creds && !sock.authState.creds.registered) {
-                    clearTimeout(timeout);
-                    resolve();
-                }
+        // Attendre que le socket soit prêt
+        await new Promise((resolve) => {
+            const check = () => {
+                if (sock.authState?.creds) resolve();
             };
-
-            sock.ev.on('connection.update', (u) => {
-                if (u.qr || u.connection === 'connecting') checkReady();
-            });
-
-            setTimeout(checkReady, 4000);
+            sock.ev.on('connection.update', check);
+            setTimeout(check, 2500); // délai de sécurité
         });
+
+        // Petit délai supplémentaire (très important)
+        await new Promise(r => setTimeout(r, 1500));
 
         if (sock.authState.creds.registered) {
             return res.json({ message: 'Déjà connecté', registered: true });
         }
 
-        console.log(`📲 Demande du pairing code pour ${number}...`);
+        console.log(`📲 Génération du pairing code pour ${number}...`);
         const code = await sock.requestPairingCode(number);
 
-        console.log(`✅ Code généré pour ${number}: ${code}`);
+        // Format plus joli (optionnel)
+        const formattedCode = code.match(/.{1,4}/g)?.join('-') || code;
+
+        console.log(`✅ Code généré: ${formattedCode}`);
 
         res.json({ 
-            code,
+            code: formattedCode,
             number,
-            message: 'Entre ce code dans WhatsApp → Appareils liés → Lier avec un numéro de téléphone'
+            message: 'Entre ce code rapidement dans WhatsApp → Appareils liés → Lier avec un numéro'
         });
 
     } catch (e) {
@@ -440,7 +444,7 @@ app.get('/api/status', (req, res) => {
     res.json({
         totalBots: Object.keys(sessions).length,
         bots: Object.keys(sessions),
-        uptime: process.uptime()
+        uptime: Math.floor(process.uptime())
     });
 });
 
@@ -450,5 +454,5 @@ app.get('/', (req, res) => {
 
 app.listen(PORT, () => {
     console.log(`🌐 DXS V11 MULTI LIVE sur le port ${PORT}`);
-    console.log(`📁 Sessions stockées dans: ${SESSIONS_DIR}`);
+    console.log(`📁 Sessions: ${SESSIONS_DIR}`);
 });
