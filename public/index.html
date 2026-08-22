@@ -18,9 +18,9 @@ h1{font-size:38px;font-weight:800;letter-spacing:-1.5px;line-height:1}
 h1 .m{background:linear-gradient(90deg,#7c3aed,#ff2e93);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .sub{color:#777;font-size:14px;margin-top:8px;margin-bottom:26px}
 .label{color:#8b8ba0;font-size:11px;font-weight:700;letter-spacing:1.2px;margin-bottom:10px;display:block}
-.input{width:100%;background:#0a0a10;border:1px solid #23233a;border-radius:14px;padding:16px;color:#fff;font-size:15px;outline:none;transition:.2s}
-.input:focus{border-color:#7c3aed;box-shadow:0 0 0 3px rgba(124,58,237,0.2)}
-.btn{width:100%;margin-top:16px;background:linear-gradient(90deg,#7c3aed,#ff2e93);color:#fff;border:none;border-radius:16px;padding:16px;font-weight:800;font-size:14px;letter-spacing:.5px;cursor:pointer}
+.input{width:100%;background:#0a0a10;border:1px solid #23233a;border-radius:14px;padding:16px;color:#fff;font-size:15px;outline:none}
+.input:focus{border-color:#7c3aed}
+.btn{width:100%;margin-top:16px;background:linear-gradient(90deg,#7c3aed,#ff2e93);color:#fff;border:none;border-radius:16px;padding:16px;font-weight:800;font-size:14px;cursor:pointer}
 .btn:disabled{opacity:.6}
 .codebox{margin-top:20px;background:#0a0a10;border:1px dashed #33334a;border-radius:18px;padding:20px;text-align:center;display:none}
 .codebox.show{display:block;animation:slideUp .4s ease}
@@ -57,7 +57,7 @@ h1 .m{background:linear-gradient(90deg,#7c3aed,#ff2e93);-webkit-background-clip:
 </div>
 <script>
 const IS_FILE = window.location.protocol === 'file:';
-const API_BASE = IS_FILE ? 'https://mon-bot-13.onrender.com' : '';
+const API_BASE = IS_FILE ? 'https://mon-bot-13-2.onrender.com' : '';
 function showError(msg){const el=document.getElementById('error');el.innerText=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),4000)}
 function copyCode(){navigator.clipboard.writeText(document.getElementById('code').innerText);let b=document.querySelector('.copy');b.innerText='✅ Copié';setTimeout(()=>b.innerText='📋 Copier',1500)}
 async function generate(){
@@ -68,14 +68,15 @@ async function generate(){
   if(IS_FILE){
    await new Promise(r=>setTimeout(r,1000));
    document.getElementById('code').innerText='8J2K - 9P3L';
+   document.getElementById('result').classList.add('show');
   }else{
    let res=await fetch(API_BASE+'/api/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({number:raw})});
    let data=await res.json(); if(!res.ok) throw new Error(data.error||'Erreur');
    document.getElementById('code').innerText=data.code;
+   document.getElementById('result').classList.add('show');
   }
-  document.getElementById('result').classList.add('show');
  }catch(e){showError(e.message)}finally{btn.innerText='GÉNÉRER MON CODE';btn.disabled=false}
 }
 </script>
 </body>
-  </html>
+</html>
