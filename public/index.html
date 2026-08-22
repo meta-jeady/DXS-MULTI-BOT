@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DXS MULTI - Pro Panel V2.5</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Outfit',sans-serif}
+body{background:radial-gradient(circle at top, #1a1033 0%, #08080c 60%);min-height:100vh;display:flex;justify-content:center;align-items:center;padding:16px;color:#fff}
+.card{width:100%;max-width:420px;background:rgba(18,18,26,0.9);backdrop-filter:blur(20px);border:1px solid rgba(124,58,237,0.2);border-radius:28px;padding:28px 24px;box-shadow:0 20px 80px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,0.05) inset}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.badge{background:#1a1a26;border:1px solid #2a2a40;color:#a3a3b8;padding:7px 12px;border-radius:20px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;background:#22c55e;border-radius:50%;box-shadow:0 0 10px #22c55e;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.version{color:#555;font-size:11px;font-weight:700;letter-spacing:1px}
+h1{font-size:38px;font-weight:800;letter-spacing:-1.5px;line-height:1}
+h1 .m{background:linear-gradient(90deg,#7c3aed,#ff2e93);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sub{color:#777;font-size:14px;margin-top:8px;margin-bottom:26px}
+.label{color:#8b8ba0;font-size:11px;font-weight:700;letter-spacing:1.2px;margin-bottom:10px;display:block}
+.input{width:100%;background:#0a0a10;border:1px solid #23233a;border-radius:14px;padding:16px;color:#fff;font-size:15px;outline:none;transition:.2s}
+.input:focus{border-color:#7c3aed;box-shadow:0 0 0 3px rgba(124,58,237,0.2)}
+.btn{width:100%;margin-top:16px;background:linear-gradient(90deg,#7c3aed,#ff2e93);color:#fff;border:none;border-radius:16px;padding:16px;font-weight:800;font-size:14px;letter-spacing:.5px;cursor:pointer}
+.btn:disabled{opacity:.6}
+.codebox{margin-top:20px;background:#0a0a10;border:1px dashed #33334a;border-radius:18px;padding:20px;text-align:center;display:none}
+.codebox.show{display:block;animation:slideUp .4s ease}
+@keyframes slideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.code{font-size:32px;font-weight:800;letter-spacing:6px;color:#fff;user-select:all}
+.hint{font-size:11px;color:#666;margin-top:8px}
+.actions{margin-top:14px;display:flex;gap:8px;justify-content:center}
+.copy{background:#1c1c2a;border:1px solid #2a2a40;color:#fff;border-radius:10px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer}
+.dev{margin-top:22px;background:linear-gradient(135deg,#1a1a28,#12121a);border:1px solid #23233a;border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center}
+.dev b{color:#fff;font-size:12px}
+.dev span{color:#888;font-size:11px}
+.dev a{color:#7c3aed;text-decoration:none;font-weight:800;font-size:12px}
+.footer{margin-top:18px;text-align:center;color:#2a2a3a;font-size:10px;letter-spacing:1px}
+.error{margin-top:12px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#ff7a7a;border-radius:10px;padding:10px 12px;font-size:12px;display:none}
+.error.show{display:block}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="top"><div class="badge"><span class="dot"></span> SYSTEM ONLINE</div><div class="version">V2.5 PRO</div></div>
+  <h1>DXS <span class="m">MULTI</span></h1>
+  <div class="sub">Panel de connexion WhatsApp sécurisé</div>
+  <label class="label">NUMÉRO WHATSAPP (avec indicatif)</label>
+  <input id="number" class="input" placeholder="2376XXXXXXXX" inputmode="numeric">
+  <div id="error" class="error"></div>
+  <button id="btn" class="btn" onclick="generate()">GÉNÉRER MON CODE</button>
+  <div id="result" class="codebox">
+    <div id="code" class="code">---- ----</div>
+    <div class="hint">WhatsApp > Paramètres > Appareils liés > Lier avec numéro</div>
+    <div class="actions"><button class="copy" onclick="copyCode()">📋 Copier</button></div>
+  </div>
+  <div class="dev"><div><b>DEV : kčø4p tech</b><br><span>687980259</span></div><div><a href="https://tiktok.com/@codebytech" target="_blank">@codebytech</a></div></div>
+  <div class="footer">DXS MULTI BOT • SECURISE • 2025-2026</div>
+</div>
+<script>
+const IS_FILE = window.location.protocol === 'file:';
+const API_BASE = IS_FILE ? 'https://mon-bot-13.onrender.com' : '';
+function showError(msg){const el=document.getElementById('error');el.innerText=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),4000)}
+function copyCode(){navigator.clipboard.writeText(document.getElementById('code').innerText);let b=document.querySelector('.copy');b.innerText='✅ Copié';setTimeout(()=>b.innerText='📋 Copier',1500)}
+async function generate(){
+ let raw=document.getElementById('number').value.replace(/\D/g,'');
+ if(raw.length<10) return showError('Numéro invalide. Ex: 237612345678');
+ let btn=document.getElementById('btn');btn.innerText='⏳ CONNEXION...';btn.disabled=true;
+ try{
+  if(IS_FILE){
+   await new Promise(r=>setTimeout(r,1000));
+   document.getElementById('code').innerText='8J2K - 9P3L';
+  }else{
+   let res=await fetch(API_BASE+'/api/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({number:raw})});
+   let data=await res.json(); if(!res.ok) throw new Error(data.error||'Erreur');
+   document.getElementById('code').innerText=data.code;
+  }
+  document.getElementById('result').classList.add('show');
+ }catch(e){showError(e.message)}finally{btn.innerText='GÉNÉRER MON CODE';btn.disabled=false}
+}
+</script>
+</body>
+  </html>
