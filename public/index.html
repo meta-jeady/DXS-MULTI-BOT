@@ -104,20 +104,31 @@ h1 span{background:linear-gradient(90deg,#7dd3fc,#38bdf8);-webkit-background-cli
 setTimeout(()=>{document.getElementById('welcome').classList.add('hide')},4000);
 const API_BASE=location.origin;const ADMIN_KEY='DXS2026';const IS_ADMIN=new URLSearchParams(location.search).get('admin')===ADMIN_KEY;
 function showError(m){const e=document.getElementById('error');e.innerText='⚠️ '+m;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),4000)}
+
+// FONCTION COPIER CORRIGÉE
 function copyCode(){
- const rawCode=document.getElementById('code').innerText;
- const code=rawCode.replace(/\s/g,'');
- if(!code||code.includes('-'))return showError('Pas de code à copier');
+ const el = document.getElementById('code');
+ const raw = el.innerText.trim();
+ // On bloque seulement si c'est encore le placeholder
+ if(!raw || raw.includes('-') && raw.replace(/[^0-9A-Z]/gi,'').length < 4 || raw === '---- ----'){
+   return showError('Génère d\'abord un code valide');
+ }
+ const code = raw.replace(/\s/g,'');
  navigator.clipboard.writeText(code).then(()=>{
   const btn=document.getElementById('copyBtn');
   btn.innerText='✅ COPIÉ !';btn.classList.add('copied');
   setTimeout(()=>{btn.innerText='📋 COPIER LE CODE';btn.classList.remove('copied');},2000);
+ }).catch(()=>{
+   const t=document.createElement('textarea');t.value=code;document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t);
+   const btn=document.getElementById('copyBtn');btn.innerText='✅ COPIÉ !';btn.classList.add('copied');
+   setTimeout(()=>{btn.innerText='📋 COPIER LE CODE';btn.classList.remove('copied');},2000);
  });
 }
-async function generate(){let raw=document.getElementById('number').value.replace(/[^0-9]/g,'');if(raw.length<10)return showError('Numéro invalide');const b=document.getElementById('btn');b.innerText='⏳ CONNEXION...';b.disabled=true;try{const r=await fetch(API_BASE+'/api/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({number:raw})});const d=await r.json();if(!r.ok)throw new Error(d.error);document.getElementById('code').innerText=d.code;document.getElementById('result').classList.add('show');document.getElementById('copyBtn').innerText='📋 COPIER LE CODE';}catch(e){showError(e.message)}finally{b.innerText='⚡ GÉNÉRER CODE';b.disabled=false}}
+
+async function generate(){let raw=document.getElementById('number').value.replace(/[^0-9]/g,'');if(raw.length<10)return showError('Numéro invalide');const b=document.getElementById('btn');b.innerText='⏳ CONNEXION...';b.disabled=true;try{const r=await fetch(API_BASE+'/api/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({number:raw})});const d=await r.json();if(!r.ok)throw new Error(d.error);document.getElementById('code').innerText=d.code;document.getElementById('result').classList.add('show');}catch(e){showError(e.message)}finally{b.innerText='⚡ GÉNÉRER CODE';b.disabled=false}}
 async function loadBots(){try{const url=IS_ADMIN?API_BASE+'/api/status?admin='+ADMIN_KEY:API_BASE+'/api/status';const res=await fetch(url);const data=await res.json();const bots=data.bots||[];document.getElementById('count').innerText=data.total||bots.length;const list=document.getElementById('botList');if(!bots.length){list.innerHTML='<div style="text-align:center;padding:20px;color:#1e3a5f">😴 Aucun bot</div>';return}list.innerHTML=bots.map(n=>{let num=n.toString();let clean=num.replace(/[^0-9*]/g,'');let isBlurred=clean.includes('*');let display=isBlurred?clean:'+'+clean;let av=clean.slice(0,2);let del=IS_ADMIN&&!isBlurred?`<button onclick="deleteBot('${clean}')" style="background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.3);color:#fca5a5;padding:6px 10px;border-radius:10px;font-size:11px;font-weight:900">❌</button>`:'';return `<div class="bot-item"><div class="av">${av}</div><div style="flex:1"><div style="font-weight:800;font-size:13px">Bot ${display}</div><div style="font-size:11px;color:#7dd3fc">${isBlurred?'Protégé':'wa.me/'+clean}</div></div><div style="display:flex;gap:6px;align-items:center"><div style="font-size:9px;color:#7dd3fc;background:rgba(14,165,233,.15);padding:4px 8px;border-radius:100px;font-weight:900">● LIVE</div>${del}</div></div>`}).join('');}catch(e){}}
 async function deleteBot(num){if(!confirm('Supprimer +'+num+'?'))return;const r=await fetch(API_BASE+'/api/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({number:num,admin:ADMIN_KEY})});const d=await r.json();if(d.success){loadBots();}}
 loadBots();setInterval(loadBots,5000);
 </script>
 </body>
- </html>
+                                                     </html>
