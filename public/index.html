@@ -2,11 +2,27 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DXS MULTI V4.1 - Kçø4p Tech</title>
+<title>DXS MULTI V4.4 - Kçø4p Tech</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Outfit',sans-serif}
 body{background:#020b1a;display:flex;justify-content:center;padding:16px;color:#fff}
+#welcome{position:fixed;inset:0;background:radial-gradient(circle at top,#0c2448 0%,#020b1a 70%);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;transition:opacity .7s}
+#welcome.hide{opacity:0;pointer-events:none}
+.w-logo{width:80px;height:80px;background:linear-gradient(135deg,#0ea5e9,#0284c7);border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:42px;box-shadow:0 0 35px rgba(14,165,233,.6);animation:float 2s infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.w-title{margin-top:16px;font-size:28px;font-weight:900}
+.w-title span{background:linear-gradient(90deg,#7dd3fc,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.w-sub{color:#7dd3fc;font-size:12px;font-weight:800;margin-top:4px;letter-spacing:1px}
+.w-card{margin-top:18px;background:rgba(12,25,48,.9);border:1px solid rgba(125,211,252,.25);border-radius:18px;padding:16px;max-width:340px;width:100%;text-align:left}
+.w-card b{color:#fff;font-size:13px;display:block;margin-bottom:8px}
+.w-card p{color:#bae6fd;font-size:11.5px;line-height:1.6;font-weight:600}
+.w-card ul{margin-top:8px;list-style:none}
+.w-card li{font-size:11px;color:#bae6fd;font-weight:700;margin-bottom:5px;display:flex;gap:6px}
+.w-loader{margin-top:18px;width:140px;height:3px;background:rgba(125,211,252,.2);border-radius:100px;overflow:hidden}
+.w-bar{width:0%;height:100%;background:linear-gradient(90deg,#0ea5e9,#38bdf8);animation:load 3.5s forwards}
+@keyframes load{to{width:100%}}
+.w-btn{margin-top:16px;background:linear-gradient(90deg,#0ea5e9,#38bdf8);border:none;padding:11px 22px;border-radius:100px;color:#fff;font-weight:900;font-size:12px;cursor:pointer;box-shadow:0 0 20px rgba(14,165,233,.4)}
 .wrap{width:100%;max-width:430px}
 .card{background:rgba(12,25,48,.85);backdrop-filter:blur(20px);border:1px solid rgba(125,211,252,.2);border-radius:26px;padding:22px;margin-bottom:14px;box-shadow:0 0 30px rgba(14,165,233,.15)}
 .top{display:flex;justify-content:space-between;align-items:center}
@@ -24,17 +40,16 @@ h1 span{background:linear-gradient(90deg,#7dd3fc,#38bdf8);-webkit-background-cli
 .dev-box{margin-top:12px;background:linear-gradient(135deg,rgba(14,165,233,.15),rgba(6,182,212,.15));border:1px solid rgba(125,211,252,.4);border-radius:14px;padding:12px;display:flex;justify-content:space-between;align-items:center}
 .dev-name{font-size:13px;font-weight:900;color:#fff}
 .dev-name span{color:#7dd3fc}
-.dev-link{background:linear-gradient(90deg,#0ea5e9,#06b6d4);padding:7px 12px;border-radius:100px;color:#fff;text-decoration:none;font-size:11px;font-weight:900;display:flex;gap:5px;align-items:center}
+.dev-link{background:linear-gradient(90deg,#0ea5e9,#06b6d4);padding:7px 12px;border-radius:100px;color:#fff;text-decoration:none;font-size:11px;font-weight:900}
 .notice{background:linear-gradient(135deg,rgba(14,165,233,.12),rgba(56,189,248,.12));border:1px solid rgba(125,211,252,.35);border-radius:14px;padding:12px 14px;margin-top:14px;display:flex;gap:10px;align-items:flex-start}
-.notice-icon{width:28px;height:28px;background:linear-gradient(135deg,#0ea5e9,#38bdf8);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px}
+.notice-icon{width:28px;height:28px;background:linear-gradient(135deg,#0ea5e9,#38bdf8);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .notice-text{font-size:11px;line-height:1.5;color:#bae6fd;font-weight:700}
 .notice-text b{color:#fff}
 .label{font-size:10px;letter-spacing:1.3px;color:#7dd3fc;font-weight:900;margin:16px 0 8px;display:block}
 .input-wrap{position:relative}
 .input{width:100%;background:#020617;border:1.5px solid rgba(125,211,252,.2);border-radius:14px;padding:15px 14px 15px 44px;color:#fff;font-weight:700;outline:none}
-.input:focus{border-color:#38bdf8;box-shadow:0 0 15px rgba(56,189,248,.3)}
 .flag{position:absolute;left:12px;top:50%;transform:translateY(-50%)}
-.btn{width:100%;margin-top:14px;background:linear-gradient(90deg,#0ea5e9,#38bdf8);border:none;border-radius:15px;padding:15px;font-weight:900;color:#fff;cursor:pointer;display:flex;gap:8px;align-items:center;justify-content:center;box-shadow:0 0 20px rgba(14,165,233,.4)}
+.btn{width:100%;margin-top:14px;background:linear-gradient(90deg,#0ea5e9,#38bdf8);border:none;border-radius:15px;padding:15px;font-weight:900;color:#fff;cursor:pointer;box-shadow:0 0 20px rgba(14,165,233,.4)}
 .codebox{display:none;margin-top:14px;background:#020617;border:1px dashed rgba(125,211,252,.3);border-radius:16px;padding:16px;text-align:center}
 .codebox.show{display:block}
 .code{font-family:'JetBrains Mono';font-size:28px;letter-spacing:6px;font-weight:900;color:#7dd3fc}
@@ -45,100 +60,64 @@ h1 span{background:linear-gradient(90deg,#7dd3fc,#38bdf8);-webkit-background-cli
 .av{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#0ea5e9,#0284c7);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px}
 .error{display:none;margin-top:10px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);color:#fca5a5;padding:9px;border-radius:10px;font-size:12px}
 .error.show{display:block}
-.terminal{background:#000;border:1.5px solid rgba(125,211,252,.2);border-radius:14px;overflow:hidden}
-.term-head{background:rgba(125,211,252,.1);padding:8px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(125,211,252,.1)}
-.term-dots{display:flex;gap:5px}
-.term-dots span{width:8px;height:8px;border-radius:50%}
-.term-title{font-size:10px;font-weight:900;color:#7dd3fc;letter-spacing:1px}
-.term-body{height:170px;overflow-y:auto;padding:10px;font-family:'JetBrains Mono';font-size:11px;line-height:1.6}
-.log{margin-bottom:4px}
-.log.ok{color:#4ade80}
-.log.info{color:#7dd3fc}
-.log.warn{color:#fbbf24}
-.log.err{color:#f87171}
-.log b{color:#fff}
+.copy-btn{margin-top:12px;background:rgba(14,165,233,.15);border:1px solid rgba(14,165,233,.4);color:#7dd3fc;padding:10px 14px;border-radius:100px;font-size:11px;font-weight:900;cursor:pointer;width:100%;transition:.2s}
+.copy-btn.copied{background:rgba(34,197,94,.2)!important;border-color:rgba(34,197,94,.4)!important;color:#4ade80!important}
 </style>
 </head>
 <body>
+<div id="welcome">
+<div class="w-logo">🤖</div>
+<div class="w-title">DXS <span>MULTI</span></div>
+<div class="w-sub">By Kçø4p Tech 💎</div>
+<div class="w-card">
+<b>👋 C'est quoi DXS MULTI BOT ?</b>
+<p>DXS MULTI BOT, c'est ton bot WhatsApp qui tourne <b>24h/24</b> sans s'arrêter. Tu connectes ton numéro, il gère tout à ta place.</p>
+<ul>
+<li>⚡ <span>Connexion en 10 secondes par code</span></li>
+<li>👥 <span>Gère plusieurs numéros en même temps</span></li>
+<li>💾 <span>Tout est sauvegardé, même si tu éteins ton phone</span></li>
+<li>👑 <span>Créé par Kçø4p Tech - 237687960259</span></li>
+</ul>
+</div>
+<div class="w-loader"><div class="w-bar"></div></div>
+<button class="w-btn" onclick="document.getElementById('welcome').classList.add('hide')">🚀 COMMENCER</button>
+</div>
 <div class="wrap">
 <div class="card">
-<div class="top"><div class="badge"><span class="dot"></span>MONGO CONNECTED</div><div class="ver">V4.1 Kçø4p</div></div>
-<div class="header">
-<div class="wa-box"><svg viewBox="0 0 24 24"><path d="M19.05 4.91A9.816 9.816 0 0 0 12.04 2c-5.46 0-9.91 4.44-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.86 9.86 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.44 9.91-9.91 0-2.65-1.03-5.14-2.91-7.01ZM12.04 20.48a8.14 8.14 0 0 1-4.15-1.14l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38 8.21 8.21 0 0 1 8.22-8.21c2.2 0 4.26.86 5.81 2.41a8.2 8.2 0 0 1 2.41 5.8 8.21 8.21 0 0 1-8.24 8.23Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.84-.86 2.05 0 1.21.88 2.38 1 2.54.12.17 1.73 2.64 4.19 3.7.59.25 1.05.4 1.4.51.59.19 1.12.16 1.54.1.47-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.11-.23-.17-.48-.29Z"/></svg></div>
-<div><h1>DXS <span>MULTI</span></h1><div class="sub">WhatsApp Multi-Bot Officiel</div><div class="mongo">💾 MongoDB Actif • Kçø4p Tech 💎</div></div></div>
-
-<div class="dev-box">
-<div><div class="dev-name">DEV: <span>Kçø4p Tech</span></div><div style="font-size:10px;color:#7dd3fc">📱 687960259</div></div>
-<a class="dev-link" href="https://wa.me/237687960259?text=Salut%20Kçø4p%20Tech%20-%20DXS%20MULTI" target="_blank">💬 Contacter</a>
-</div>
-
+<div class="top"><div class="badge"><span class="dot"></span>MONGO CONNECTED</div><div class="ver">V4.4 Kçø4p</div></div>
+<div class="header"><div class="wa-box"><svg viewBox="0 0 24 24"><path d="M19.05 4.91A9.816 9.816 0 0 0 12.04 2c-5.46 0-9.91 4.44-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.86 9.86 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.44 9.91-9.91 0-2.65-1.03-5.14-2.91-7.01ZM12.04 20.48a8.14 8.14 0 0 1-4.15-1.14l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38 8.21 8.21 0 0 1 8.22-8.21c2.2 0 4.26.86 5.81 2.41a8.2 8.2 0 0 1 2.41 5.8 8.21 8.21 0 0 1-8.24 8.23Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.84-.86 2.05 0 1.21.88 2.38 1 2.54.12.17 1.73 2.64 4.19 3.7.59.25 1.05.4 1.4.51.59.19 1.12.16 1.54.1.47-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.11-.23-.17-.48-.29Z"/></svg></div><div><h1>DXS <span>MULTI</span></h1><div class="sub">WhatsApp Multi-Bot Officiel</div><div class="mongo">💾 MongoDB Actif • Kçø4p Tech 💎</div></div></div>
+<div class="dev-box"><div><div class="dev-name">DEV: <span>Kçø4p Tech</span></div><div style="font-size:10px;color:#7dd3fc">📱 687960259</div></div><a class="dev-link" href="https://wa.me/237687960259?text=Salut%20Kçø4p%20Tech%20-%20DXS%20MULTI" target="_blank">💬 Contacter</a></div>
 <div class="notice"><div class="notice-icon">⚠️</div><div class="notice-text"><b>IMPORTANT :</b> Les commandes du bot DXS MULTI fonctionnent <b>uniquement dans les groupes</b> sur WhatsApp normal.<br><br>Sur <b>WhatsApp Business</b>, ça fonctionne partout : dans vos conversations + groupes ✅</div></div>
-
 <label class="label">NUMÉRO WHATSAPP</label>
 <div class="input-wrap"><span class="flag">📱</span><input id="number" class="input" placeholder="237687960259"></div>
 <div id="error" class="error"></div>
 <button id="btn" class="btn" onclick="generate()">⚡ GÉNÉRER CODE</button>
-<div id="result" class="codebox"><div id="code" class="code">---- ----</div><div style="font-size:11px;color:#7dd3fc;margin-top:8px">WhatsApp > Appareils liés > Lier avec numéro</div></div>
-</div>
-
-<div class="card">
-<div class="bot-head"><b>🤖 BOTS CONNECTÉS</b><span class="count" id="count">0</span></div>
-<div id="botList" class="bot-list"></div>
-<div style="margin-top:14px;text-align:center;border-top:1px solid rgba(125,211,252,.1);padding-top:12px">
-<a href="https://wa.me/237687960259" style="color:#38bdf8;text-decoration:none;font-size:11px;font-weight:900">👑 Powered by Kçø4p Tech • 237687960259</a>
+<div id="result" class="codebox">
+<div id="code" class="code">---- ----</div>
+<div style="font-size:11px;color:#7dd3fc;margin-top:8px">WhatsApp > Appareils liés > Lier avec numéro</div>
+<button id="copyBtn" class="copy-btn" onclick="copyCode()">📋 COPIER LE CODE</button>
 </div>
 </div>
-
-<div class="card">
-<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:12px">💻 TERMINAL LOGS LIVE</b><button onclick="clearLogs()" style="background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.2);color:#fca5a5;padding:4px 8px;border-radius:8px;font-size:10px;font-weight:900">CLEAR</button></div>
-<div class="terminal">
-<div class="term-head"><div class="term-dots"><span style="background:#ef4444"></span><span style="background:#f59e0b"></span><span style="background:#22c55e"></span></div><div class="term-title">Kçø4p@dxs-multi:~$</div><div style="font-size:9px;color:#4ade80">● LIVE</div></div>
-<div id="termBody" class="term-body"></div>
-</div>
-</div>
-
+<div class="card"><div class="bot-head"><b>🤖 BOTS CONNECTÉS</b><span class="count" id="count">0</span></div><div id="botList" class="bot-list"></div><div style="margin-top:14px;text-align:center;border-top:1px solid rgba(125,211,252,.1);padding-top:12px"><a href="https://wa.me/237687960259" style="color:#38bdf8;text-decoration:none;font-size:11px;font-weight:900">👑 Powered by Kçø4p Tech • 237687960259</a></div></div>
 </div>
 <script>
-const API_BASE=location.origin;
-const ADMIN_KEY='DXS2026';
-const IS_ADMIN=new URLSearchParams(location.search).get('admin')===ADMIN_KEY;
-const termBody=document.getElementById('termBody');
-let lastBotCount=0;
-function addLog(msg,type='info'){
- const now=new Date().toLocaleTimeString();
- const c={ok:'ok',info:'info',warn:'warn',err:'err'}[type]||'info';
- termBody.innerHTML+=`<div class="log ${c}">[${now}] ${msg}</div>`;
- termBody.scrollTop=termBody.scrollHeight;
- if(termBody.children.length>60) termBody.removeChild(termBody.firstChild);
+setTimeout(()=>{document.getElementById('welcome').classList.add('hide')},4000);
+const API_BASE=location.origin;const ADMIN_KEY='DXS2026';const IS_ADMIN=new URLSearchParams(location.search).get('admin')===ADMIN_KEY;
+function showError(m){const e=document.getElementById('error');e.innerText='⚠️ '+m;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),4000)}
+function copyCode(){
+ const rawCode=document.getElementById('code').innerText;
+ const code=rawCode.replace(/\s/g,'');
+ if(!code||code.includes('-'))return showError('Pas de code à copier');
+ navigator.clipboard.writeText(code).then(()=>{
+  const btn=document.getElementById('copyBtn');
+  btn.innerText='✅ COPIÉ !';btn.classList.add('copied');
+  setTimeout(()=>{btn.innerText='📋 COPIER LE CODE';btn.classList.remove('copied');},2000);
+ });
 }
-function clearLogs(){termBody.innerHTML='';addLog('Terminal cleared','warn')}
-function showError(m){const e=document.getElementById('error');e.innerText='⚠️ '+m;e.classList.add('show');addLog('❌ '+m,'err');setTimeout(()=>e.classList.remove('show'),4000)}
-async function generate(){
- let raw=document.getElementById('number').value.replace(/[^0-9]/g,'');
- if(raw.length<10)return showError('Numéro invalide');
- const b=document.getElementById('btn');b.innerText='⏳ CONNEXION...';b.disabled=true;
- addLog(`📲 Demande de pairing: +${raw}`,'info');
- try{const r=await fetch(API_BASE+'/api/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({number:raw})});const d=await r.json();if(!r.ok)throw new Error(d.error);document.getElementById('code').innerText=d.code;document.getElementById('result').classList.add('show');addLog(`✅ Code généré pour +${raw}: <b>${d.code}</b>`,'ok');}catch(e){showError(e.message)}finally{b.innerText='⚡ GÉNÉRER CODE';b.disabled=false}
-}
-async function loadBots(){
- try{
-  const url=IS_ADMIN?API_BASE+'/api/status?admin='+ADMIN_KEY:API_BASE+'/api/status';
-  const res=await fetch(url);const data=await res.json();
-  const bots=data.bots||[];
-  document.getElementById('count').innerText=data.total||bots.length;
-  if(bots.length>lastBotCount && lastBotCount!==0){addLog(`<b>🟢 +${bots.length-lastBotCount} bot(s) connecté(s) !</b> Total: ${bots.length}`,'ok');}
-  if(bots.length<lastBotCount){addLog(`<b>🔴 - Bot déconnecté</b> Total: ${bots.length}`,'warn');}
-  lastBotCount=bots.length;
-  const list=document.getElementById('botList');
-  if(!bots.length){list.innerHTML='<div style="text-align:center;padding:20px;color:#1e3a5f">😴 Aucun bot</div>';return}
-  list.innerHTML=bots.map(n=>{let num=n.toString();let clean=num.replace(/[^0-9*]/g,'');let isBlurred=clean.includes('*');let display=isBlurred?clean:'+'+clean;let av=clean.slice(0,2);let del=IS_ADMIN&&!isBlurred?`<button onclick="deleteBot('${clean}')" style="background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.3);color:#fca5a5;padding:6px 10px;border-radius:10px;font-size:11px;font-weight:900">❌</button>`:'';return `<div class="bot-item"><div class="av">${av}</div><div style="flex:1"><div style="font-weight:800;font-size:13px">Bot ${display}</div><div style="font-size:11px;color:#7dd3fc">${isBlurred?'Protégé':'wa.me/'+clean}</div></div><div style="display:flex;gap:6px;align-items:center"><div style="font-size:9px;color:#7dd3fc;background:rgba(14,165,233,.15);padding:4px 8px;border-radius:100px;font-weight:900">● LIVE</div>${del}</div></div>`}).join('');
- }catch(e){addLog(`❌ Erreur: ${e.message}`,'err')}
-}
-async function deleteBot(num){if(!confirm('Supprimer +'+num+'?'))return;addLog(`🗑️ Suppression ${num}...`,'warn');const r=await fetch(API_BASE+'/api/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({number:num,admin:ADMIN_KEY})});const d=await r.json();if(d.success){addLog(`✅ Bot ${num} supprimé`,'ok');loadBots();}}
-addLog('💎 DXS MULTI V4.1 démarré - Kçø4p Tech','ok');
-addLog(`🔗 API: ${API_BASE}`,'info');
-addLog('⏳ En attente de connexions...','info');
+async function generate(){let raw=document.getElementById('number').value.replace(/[^0-9]/g,'');if(raw.length<10)return showError('Numéro invalide');const b=document.getElementById('btn');b.innerText='⏳ CONNEXION...';b.disabled=true;try{const r=await fetch(API_BASE+'/api/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({number:raw})});const d=await r.json();if(!r.ok)throw new Error(d.error);document.getElementById('code').innerText=d.code;document.getElementById('result').classList.add('show');document.getElementById('copyBtn').innerText='📋 COPIER LE CODE';}catch(e){showError(e.message)}finally{b.innerText='⚡ GÉNÉRER CODE';b.disabled=false}}
+async function loadBots(){try{const url=IS_ADMIN?API_BASE+'/api/status?admin='+ADMIN_KEY:API_BASE+'/api/status';const res=await fetch(url);const data=await res.json();const bots=data.bots||[];document.getElementById('count').innerText=data.total||bots.length;const list=document.getElementById('botList');if(!bots.length){list.innerHTML='<div style="text-align:center;padding:20px;color:#1e3a5f">😴 Aucun bot</div>';return}list.innerHTML=bots.map(n=>{let num=n.toString();let clean=num.replace(/[^0-9*]/g,'');let isBlurred=clean.includes('*');let display=isBlurred?clean:'+'+clean;let av=clean.slice(0,2);let del=IS_ADMIN&&!isBlurred?`<button onclick="deleteBot('${clean}')" style="background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.3);color:#fca5a5;padding:6px 10px;border-radius:10px;font-size:11px;font-weight:900">❌</button>`:'';return `<div class="bot-item"><div class="av">${av}</div><div style="flex:1"><div style="font-weight:800;font-size:13px">Bot ${display}</div><div style="font-size:11px;color:#7dd3fc">${isBlurred?'Protégé':'wa.me/'+clean}</div></div><div style="display:flex;gap:6px;align-items:center"><div style="font-size:9px;color:#7dd3fc;background:rgba(14,165,233,.15);padding:4px 8px;border-radius:100px;font-weight:900">● LIVE</div>${del}</div></div>`}).join('');}catch(e){}}
+async function deleteBot(num){if(!confirm('Supprimer +'+num+'?'))return;const r=await fetch(API_BASE+'/api/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({number:num,admin:ADMIN_KEY})});const d=await r.json();if(d.success){loadBots();}}
 loadBots();setInterval(loadBots,5000);
 </script>
 </body>
-                                                                                        </html>
+ </html>
