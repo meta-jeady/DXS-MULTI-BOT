@@ -23,7 +23,15 @@ const LOGO_PATH = path.join(__dirname, 'logo.jpg');
 const sessions = {};
 const warnings = {};
 if (!fs.existsSync(SESSIONS_DIR)) fs.mkdirSync(SESSIONS_DIR, { recursive: true });
-const getNumber = (jid) => jid? jid.split(':')[0].split('@')[0].replace(/\D/g, '') : '';
+
+const getNumber = (jid) => {
+    if(!jid) return '';
+    try {
+        let id = jid.split(':')[0];
+        id = id.split('@')[0];
+        return id.replace(/\D/g, '');
+    } catch { return ''; }
+};
 
 async function startSession(number) {
     const sessionPath = path.join(SESSIONS_DIR, number);
@@ -31,7 +39,6 @@ async function startSession(number) {
     const { state, saveCreds } = await useMultiFileAuthState(sessionPath);
     const { version } = await fetchLatestBaileysVersion();
 
-    // FIX 100% NORMAL + BUSINESS
     const sock = makeWASocket({
         version,
         logger: pino({ level: 'silent' }),
@@ -79,14 +86,17 @@ async function startSession(number) {
             const from = msg.key.remoteJid;
             const isGroup = from.endsWith('@g.us');
             const sender = msg.key.participant || from;
+            const senderAlt = msg.key.participantAlt || msg.key.remoteJidAlt || '';
             const senderNum = getNumber(sender);
+            const senderAltNum = getNumber(senderAlt);
             const botNum = getNumber(sock.user?.id || number);
-            const isOwner = msg.key.fromMe || senderNum === number || senderNum === botNum || senderNum === OWNER_NUMBER;
+            const realSenderNum = senderAltNum || senderNum;
+
+            const isOwner = msg.key.fromMe || realSenderNum === number || senderNum === number || realSenderNum === botNum || senderNum === botNum || realSenderNum === OWNER_NUMBER || senderNum === OWNER_NUMBER;
+
             const text = msg.message.conversation || msg.message.extendedTextMessage?.text || msg.message.imageMessage?.caption || msg.message.videoMessage?.caption || msg.message.buttonsResponseMessage?.selectedButtonId || '';
+            console.log(`[MSG ${isGroup?'GROUP':'PRIVÉ'}] ${from} (${realSenderNum}) => ${text} | Owner:${isOwner}`);
 
-            console.log(`[MSG ${isGroup?'GROUP':'PRIVÉ'}] ${from} => ${text}`);
-
-            // ANTILINK GROUP ONLY
             if (sessions[number]?.antilink && isGroup && /https?:\/\/|www\.|chat\.whatsapp\.com/i.test(text)) {
                 const metadata = await sock.groupMetadata(from);
                 const adm = metadata.participants.find(x=>getNumber(x.id)===senderNum)?.admin;
@@ -106,7 +116,7 @@ async function startSession(number) {
                 if (!isGroup) return { isAdmin: true, isBotAdmin: true, metadata: null };
                 const metadata = await sock.groupMetadata(from);
                 let isAdmin=false,isBotAdmin=false;
-                for(const p of metadata.participants){ if(getNumber(p.id)===senderNum && p.admin) isAdmin=true; if(getNumber(p.id)===botNum && p.admin) isBotAdmin=true; }
+                for(const p of metadata.participants){ if(getNumber(p.id)===realSenderNum && p.admin) isAdmin=true; if(getNumber(p.id)===botNum && p.admin) isBotAdmin=true; }
                 if(isOwner) isAdmin=true;
                 return { isAdmin, isBotAdmin, metadata };
             };
@@ -116,7 +126,7 @@ async function startSession(number) {
 ┃ 👑 *OWNER* : ${OWNER_NUMBER}
 ┃ ⚙️ *PREFIX* : [ ${PREFIX} ]
 ┃ 🚀 *VERSION* : 14.0 FINAL
-┃ 📡 *MODE* : Normal + Business
+┃ 📡 *MODE* : Normal + Business ✅
 ┃ 💬 *CHAT* : ${isGroup? 'Groupe' : 'Privé'} ✅
 ┣━━━〔 *⚡ GENERAL* 〕━━━
 ┃ ➤ *${PREFIX}ping*
@@ -134,8 +144,7 @@ async function startSession(number) {
 ┃ ➤ *${PREFIX}antilink on/off*
 ┃ ➤ *${PREFIX}vv*
 ╰━━━━━━━━━━━━━━━━━━━╯
-*📢 CHAINE OFFICIELLE :*
-${CHANNEL_URL}
+*📢 CHAINE :* ${CHANNEL_URL}
 *🌐 PANEL :* ${PANEL_URL}
 > *© kčø4p tech 🫡*`;
                 if (fs.existsSync(LOGO_PATH)) await sock.sendMessage(from, { image: fs.readFileSync(LOGO_PATH), caption: menuText });
@@ -147,10 +156,10 @@ ${CHANNEL_URL}
             }
             else if (command === 'info') await sock.sendMessage(from,{text:`*🤖 DXS V14*\n*Owner:* ${OWNER_NUMBER}\n*Chat:* ${isGroup? 'Groupe':'Privé'}\n*Chaîne:* ${CHANNEL_URL}`});
             else if (command === 'owner') await sock.sendMessage(from,{text:`👑 wa.me/${OWNER_NUMBER}\n📢 ${CHANNEL_URL}`});
-            else if (command === 'jid') await sock.sendMessage(from,{text:`*JID:* ${from}`});
-            else if (command === 'tagall' || command === 'hidetag' || command === 'open' || command === 'close' || command === 'kick' || command === 'promote' || command === 'demote') {
+            else if (command === 'jid') await sock.sendMessage(from,{text:`*JID:* ${from}\n*Ton Num:* ${realSenderNum}`});
+            else if (['tagall','hidetag','open','close','kick','promote','demote'].includes(command)) {
                 if (!isGroup) return sock.sendMessage(from,{text:'*❌ Groupe seulement*'});
-                const { isAdmin, isBotAdmin, metadata } = await getGroupAdmins();
+                const { isAdmin, metadata } = await getGroupAdmins();
                 if (!isAdmin) return sock.sendMessage(from,{text:'*❌ Admins seulement*'});
                 if (command==='tagall'){ let t=`*📢 TAGALL ${metadata.subject}*\n\n`; let men=[]; for(const p of metadata.participants){ t+=`@${getNumber(p.id)}\n`; men.push(p.id);} await sock.sendMessage(from,{text:t,mentions:men}); }
                 else if(command==='hidetag') await sock.sendMessage(from,{text:args.join(' ')||'📢',mentions:metadata.participants.map(p=>p.id)});
@@ -197,4 +206,4 @@ app.post('/api/delete',(req,res)=>{
     const d=path.join(SESSIONS_DIR,c); if(fs.existsSync(d)) fs.rmSync(d,{recursive:true,force:true}); res.json({success:true});
 });
 app.get('/',(req,res)=>res.sendFile(path.join(__dirname,'public','index.html')));
-app.listen(PORT,()=>console.log(`🌐 DXS V14 LIVE ${PORT} | Privé+Groupe + Normal+Business OK`));
+app.listen(PORT,()=>console.log(`🌐 DXS V14 LIVE ${PORT} | Owner ${OWNER_NUMBER} | Normal+Business OK`));
