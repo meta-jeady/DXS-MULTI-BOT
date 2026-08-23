@@ -1,6 +1,7 @@
 {
-  "name": "mon-bot-13",
-  "version": "11.0.0",
+  "name": "dxs-v14-bot",
+  "version": "14.0.0",
+  "description": "DXS V14 PRO - Public + MongoDB",
   "main": "index.js",
   "scripts": {
     "start": "node index.js"
@@ -9,7 +10,11 @@
     "@whiskeysockets/baileys": "^6.7.18",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
-    "express": "^4.21.0",
-    "pino": "^9.4.0"
+    "express": "^4.19.2",
+    "mongodb": "^6.8.0",
+    "pino": "^9.3.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
   }
 }
