@@ -1,10 +1,11 @@
 require('dotenv').config();
-const { default: makeWASocket, useMultiFileAuthState, DisconnectReason, downloadMediaMessage, fetchLatestBaileysVersion, makeCacheableSignalKeyStore, Browsers } = require('@whiskeysockets/baileys');
+const { default: makeWASocket, DisconnectReason, downloadMediaMessage, fetchLatestBaileysVersion, makeCacheableSignalKeyStore, Browsers, initAuthCreds, BufferJSON } = require('@whiskeysockets/baileys');
 const pino = require('pino');
 const fs = require('fs');
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
+const { MongoClient } = require('mongodb');
 
 const app = express();
 app.use(cors());
@@ -12,17 +13,68 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
 const PORT = process.env.PORT || 3000;
-const SESSIONS_DIR = process.env.SESSIONS_DIR || './sessions';
 const PREFIX = '.';
 const OWNER_NUMBER = '237687960259';
 const ADMIN_KEY = process.env.ADMIN_KEY || 'DXS2026';
 const PANEL_URL = 'https://mon-bot-13-2.onrender.com/';
 const CHANNEL_URL = 'https://whatsapp.com/channel/0029VbE0WHTKWEKo9iyxl43e';
 const LOGO_PATH = path.join(__dirname, 'logo.jpg');
+const MONGO_URL = process.env.MONGO_URL;
 
 const sessions = {};
 const warnings = {};
-if (!fs.existsSync(SESSIONS_DIR)) fs.mkdirSync(SESSIONS_DIR, { recursive: true });
+
+// --- MONGO AUTH ---
+const mongoClient = new MongoClient(MONGO_URL);
+let authCol;
+async function getAuthCol(){
+  if(!authCol){
+    await mongoClient.connect();
+    authCol = mongoClient.db('dxs_bot').collection('auth_final');
+    console.log('✅ MongoDB connecté pour sessions');
+  }
+  return authCol;
+}
+
+async function useMongoDBAuthState(sessionId){
+  const col = await getAuthCol();
+  const doc = await col.findOne({_id: sessionId});
+  let creds = doc? JSON.parse(doc.creds, BufferJSON.reviver) : initAuthCreds();
+  let keys = {};
+  if(doc?.keys){
+    try{ keys = JSON.parse(doc.keys, BufferJSON.reviver); }catch{}
+  }
+  const saveCreds = async () => {
+    await col.updateOne({_id: sessionId}, {$set:{
+      creds: JSON.stringify(creds, BufferJSON.replacer),
+      keys: JSON.stringify(keys, BufferJSON.replacer),
+      updatedAt: new Date()
+    }}, {upsert:true});
+  };
+  return {
+    state: {
+      creds,
+      keys: {
+        get: (type, ids) => {
+          const data = keys[type] || {};
+          if(type === 'app-state-sync-key') return data;
+          const ret = {};
+          for(let id of ids) if(data[id]) ret[id]=data[id];
+          return ret;
+        },
+        set: (data) => {
+          for(let t in data){
+            keys[t] = keys[t] || {};
+            Object.assign(keys[t], data[t]);
+          }
+          saveCreds();
+        }
+      }
+    },
+    saveCreds
+  };
+}
+// --- FIN MONGO AUTH ---
 
 const getNumber = (jid) => {
     if(!jid) return '';
@@ -34,9 +86,7 @@ const getNumber = (jid) => {
 };
 
 async function startSession(number) {
-    const sessionPath = path.join(SESSIONS_DIR, number);
-    if (!fs.existsSync(sessionPath)) fs.mkdirSync(sessionPath, { recursive: true });
-    const { state, saveCreds } = await useMultiFileAuthState(sessionPath);
+    const { state, saveCreds } = await useMongoDBAuthState(number);
     const { version } = await fetchLatestBaileysVersion();
 
     const sock = makeWASocket({
@@ -62,7 +112,13 @@ async function startSession(number) {
             const statusCode = lastDisconnect?.error?.output?.statusCode;
             const shouldReconnect = statusCode!== DisconnectReason.loggedOut;
             if (shouldReconnect) setTimeout(() => startSession(number), 3000);
-            else { delete sessions[number]; try { fs.rmSync(sessionPath, { recursive: true, force: true }); } catch {} }
+            else {
+              delete sessions[number];
+              try{
+                const col = await getAuthCol();
+                await col.deleteOne({_id: number});
+              }catch{}
+            }
         }
     });
 
@@ -182,28 +238,51 @@ async function startSession(number) {
     return sock;
 }
 
-if (fs.existsSync(SESSIONS_DIR)) fs.readdirSync(SESSIONS_DIR).forEach(n=>{ try{ if(fs.statSync(path.join(SESSIONS_DIR,n)).isDirectory()) startSession(n); }catch{} });
+// Démarrage auto depuis Mongo
+(async () => {
+  try{
+    const col = await getAuthCol();
+    const all = await col.find().toArray();
+    for(let s of all){
+      console.log(`Démarrage auto ${s._id}`);
+      startSession(s._id);
+    }
+  }catch(e){ console.log('Auto start error', e.message); }
+})();
 
 app.post('/api/pair', async (req,res)=>{
     let {number}=req.body; if(!number) return res.status(400).json({error:'Numéro requis'}); number=number.replace(/\D/g,'');
-    const p=path.join(SESSIONS_DIR,number);
     try{
-        if(fs.existsSync(p)){ try{fs.rmSync(p,{recursive:true,force:true});}catch{} if(sessions[number]){ try{sessions[number].sock?.end?.(true);}catch{} delete sessions[number]; } await new Promise(r=>setTimeout(r,1500)); }
+        const col = await getAuthCol();
+        const existing = await col.findOne({_id: number});
+        if(existing){
+          await col.deleteOne({_id: number});
+          if(sessions[number]){ try{sessions[number].sock?.end?.(true);}catch{} delete sessions[number]; }
+          await new Promise(r=>setTimeout(r,1500));
+        }
         const sock=await startSession(number); await new Promise(r=>setTimeout(r,3000));
         if(sock.authState.creds.registered) return res.json({message:'Déjà connecté'});
         const code=await sock.requestPairingCode(number); const f=code?.match(/.{1,4}/g)?.join('-')||code;
         res.json({code:f,number});
     }catch(e){ res.status(500).json({error:e.message}); }
 });
+
 app.get('/api/status',(req,res)=>{
     const isAdmin=req.query.admin===ADMIN_KEY; const bots=Object.keys(sessions);
     if(!isAdmin) return res.json({total:bots.length,bots:bots.map(n=>`${n.slice(0,4)}****${n.slice(-4)}`),protected:true});
     res.json({total:bots.length,bots,uptime:Math.floor(process.uptime())});
 });
-app.post('/api/delete',(req,res)=>{
+
+app.post('/api/delete', async (req,res)=>{
     const {number,admin}=req.body; if(admin!==ADMIN_KEY) return res.status(403).json({error:'Non autorisé'});
-    const c=number.replace(/\D/g,''); if(sessions[c]){ try{sessions[c].sock?.end?.();}catch{} delete sessions[c]; }
-    const d=path.join(SESSIONS_DIR,c); if(fs.existsSync(d)) fs.rmSync(d,{recursive:true,force:true}); res.json({success:true});
+    const c=number.replace(/\D/g,'');
+    if(sessions[c]){ try{sessions[c].sock?.end?.();}catch{} delete sessions[c]; }
+    try{
+      const col = await getAuthCol();
+      await col.deleteOne({_id: c});
+    }catch{}
+    res.json({success:true});
 });
+
 app.get('/',(req,res)=>res.sendFile(path.join(__dirname,'public','index.html')));
-app.listen(PORT,()=>console.log(`🌐 DXS V14 LIVE ${PORT} | Owner ${OWNER_NUMBER} | Normal+Business OK`));
+app.listen(PORT,()=>console.log(`🌐 DXS V14 LIVE ${PORT} | Owner ${OWNER_NUMBER} | MONGO FIX | Normal+Business OK`));
