@@ -1,134 +1,114 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DXS MULTI V4.4 - Kçø4p Tech</title>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DXS MULTI - BLUE NEON V14</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Outfit',sans-serif}
-body{background:#020b1a;display:flex;justify-content:center;padding:16px;color:#fff}
-#welcome{position:fixed;inset:0;background:radial-gradient(circle at top,#0c2448 0%,#020b1a 70%);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;transition:opacity .7s}
-#welcome.hide{opacity:0;pointer-events:none}
-.w-logo{width:80px;height:80px;background:linear-gradient(135deg,#0ea5e9,#0284c7);border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:42px;box-shadow:0 0 35px rgba(14,165,233,.6);animation:float 2s infinite}
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-.w-title{margin-top:16px;font-size:28px;font-weight:900}
-.w-title span{background:linear-gradient(90deg,#7dd3fc,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.w-sub{color:#7dd3fc;font-size:12px;font-weight:800;margin-top:4px;letter-spacing:1px}
-.w-card{margin-top:18px;background:rgba(12,25,48,.9);border:1px solid rgba(125,211,252,.25);border-radius:18px;padding:16px;max-width:340px;width:100%;text-align:left}
-.w-card b{color:#fff;font-size:13px;display:block;margin-bottom:8px}
-.w-card p{color:#bae6fd;font-size:11.5px;line-height:1.6;font-weight:600}
-.w-card ul{margin-top:8px;list-style:none}
-.w-card li{font-size:11px;color:#bae6fd;font-weight:700;margin-bottom:5px;display:flex;gap:6px}
-.w-loader{margin-top:18px;width:140px;height:3px;background:rgba(125,211,252,.2);border-radius:100px;overflow:hidden}
-.w-bar{width:0%;height:100%;background:linear-gradient(90deg,#0ea5e9,#38bdf8);animation:load 3.5s forwards}
-@keyframes load{to{width:100%}}
-.w-btn{margin-top:16px;background:linear-gradient(90deg,#0ea5e9,#38bdf8);border:none;padding:11px 22px;border-radius:100px;color:#fff;font-weight:900;font-size:12px;cursor:pointer;box-shadow:0 0 20px rgba(14,165,233,.4)}
-.wrap{width:100%;max-width:430px}
-.card{background:rgba(12,25,48,.85);backdrop-filter:blur(20px);border:1px solid rgba(125,211,252,.2);border-radius:26px;padding:22px;margin-bottom:14px;box-shadow:0 0 30px rgba(14,165,233,.15)}
-.top{display:flex;justify-content:space-between;align-items:center}
-.badge{display:flex;gap:6px;align-items:center;background:rgba(14,165,233,.15);border:1px solid rgba(14,165,233,.4);color:#7dd3fc;padding:6px 11px;border-radius:100px;font-size:10px;font-weight:900}
-.dot{width:7px;height:7px;background:#38bdf8;border-radius:50%;box-shadow:0 0 10px #38bdf8;animation:pulse 1.5s infinite}
-@keyframes pulse{50%{transform:scale(1.4)}}
-.ver{background:linear-gradient(90deg,#0ea5e9,#38bdf8);padding:5px 10px;border-radius:100px;font-size:10px;font-weight:900;color:#fff}
-.header{display:flex;gap:14px;align-items:center;margin:20px 0}
-.wa-box{width:58px;height:58px;background:linear-gradient(135deg,#0ea5e9 0%,#0284c7 100%);border-radius:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(14,165,233,.45)}
-.wa-box svg{width:34px;height:34px;fill:#fff}
-h1{font-size:33px;font-weight:900;letter-spacing:-1.5px}
-h1 span{background:linear-gradient(90deg,#7dd3fc,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.sub{color:#7dd3fc;font-size:12px;font-weight:700;opacity:.8}
-.mongo{margin-top:8px;background:rgba(14,165,233,.12);border:1px solid rgba(14,165,233,.3);color:#7dd3fc;padding:8px 10px;border-radius:11px;font-size:11px;font-weight:800}
-.dev-box{margin-top:12px;background:linear-gradient(135deg,rgba(14,165,233,.15),rgba(6,182,212,.15));border:1px solid rgba(125,211,252,.4);border-radius:14px;padding:12px;display:flex;justify-content:space-between;align-items:center}
-.dev-name{font-size:13px;font-weight:900;color:#fff}
-.dev-name span{color:#7dd3fc}
-.dev-link{background:linear-gradient(90deg,#0ea5e9,#06b6d4);padding:7px 12px;border-radius:100px;color:#fff;text-decoration:none;font-size:11px;font-weight:900}
-.notice{background:linear-gradient(135deg,rgba(14,165,233,.12),rgba(56,189,248,.12));border:1px solid rgba(125,211,252,.35);border-radius:14px;padding:12px 14px;margin-top:14px;display:flex;gap:10px;align-items:flex-start}
-.notice-icon{width:28px;height:28px;background:linear-gradient(135deg,#0ea5e9,#38bdf8);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.notice-text{font-size:11px;line-height:1.5;color:#bae6fd;font-weight:700}
-.notice-text b{color:#fff}
-.label{font-size:10px;letter-spacing:1.3px;color:#7dd3fc;font-weight:900;margin:16px 0 8px;display:block}
-.input-wrap{position:relative}
-.input{width:100%;background:#020617;border:1.5px solid rgba(125,211,252,.2);border-radius:14px;padding:15px 14px 15px 44px;color:#fff;font-weight:700;outline:none}
-.flag{position:absolute;left:12px;top:50%;transform:translateY(-50%)}
-.btn{width:100%;margin-top:14px;background:linear-gradient(90deg,#0ea5e9,#38bdf8);border:none;border-radius:15px;padding:15px;font-weight:900;color:#fff;cursor:pointer;box-shadow:0 0 20px rgba(14,165,233,.4)}
-.codebox{display:none;margin-top:14px;background:#020617;border:1px dashed rgba(125,211,252,.3);border-radius:16px;padding:16px;text-align:center}
-.codebox.show{display:block}
-.code{font-family:'JetBrains Mono';font-size:28px;letter-spacing:6px;font-weight:900;color:#7dd3fc}
-.bot-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.count{background:linear-gradient(90deg,#0ea5e9,#38bdf8);padding:4px 10px;border-radius:100px;font-size:11px;font-weight:900}
-.bot-list{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow:auto}
-.bot-item{background:#020617;border:1px solid rgba(125,211,252,.15);border-radius:13px;padding:10px;display:flex;gap:10px;align-items:center}
-.av{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#0ea5e9,#0284c7);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px}
-.error{display:none;margin-top:10px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);color:#fca5a5;padding:9px;border-radius:10px;font-size:12px}
-.error.show{display:block}
-.copy-btn{margin-top:12px;background:rgba(14,165,233,.15);border:1px solid rgba(14,165,233,.4);color:#7dd3fc;padding:10px 14px;border-radius:100px;font-size:11px;font-weight:900;cursor:pointer;width:100%;transition:.2s}
-.copy-btn.copied{background:rgba(34,197,94,.2)!important;border-color:rgba(34,197,94,.4)!important;color:#4ade80!important}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#020b1a;font-family:'Poppins',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:15px;position:relative}
+body::before{content:'';position:absolute;width:700px;height:700px;background:radial-gradient(circle, rgba(0,150,255,0.3) 0%, transparent 70%);top:-200px;left:-200px;filter:blur(50px)}
+body::after{content:'';position:absolute;width:600px;height:600px;background:radial-gradient(circle, rgba(0,210,255,0.25) 0%, transparent 70%);bottom:-200px;right:-200px;filter:blur(50px)}
+.container{position:relative;background:rgba(8,18,35,0.9);backdrop-filter:blur(25px);border:1px solid rgba(0,180,255,0.45);border-radius:24px;padding:28px 20px;width:100%;max-width:430px;box-shadow:0 0 50px rgba(0,180,255,0.25);z-index:2}
+.logo-top{display:flex;justify-content:center;align-items:center;gap:12px;margin-bottom:18px}
+.logo-box{width:58px;height:58px;background:linear-gradient(135deg,#0096ff,#00d2ff);border-radius:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 30px rgba(0,180,255,0.9)}
+h1{font-family:'Orbitron';font-size:20px;background:linear-gradient(90deg,#00d2ff,#0096ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center;font-weight:800}
+.badge{font-size:9px;color:#00d2ff;letter-spacing:4px;font-family:'Orbitron';text-align:center}
+.notice{background:rgba(0,150,255,0.08);border-left:3px solid #00d2ff;border-radius:10px;padding:14px;margin:18px 0}
+.notice h3{color:#00d2ff;font-size:11px;letter-spacing:1.5px;margin-bottom:8px;font-family:'Orbitron'}
+.notice p{color:#8abfdb;font-size:11px;line-height:1.6}
+.input-group{position:relative;margin-bottom:16px}
+.input-group svg{position:absolute;left:14px;top:50%;transform:translateY(-50%)}
+input{width:100%;background:rgba(0,0,0,0.5);border:1px solid rgba(0,180,255,0.4);border-radius:12px;padding:14px 14px 14px 44px;color:#fff;font-size:15px;outline:none}
+input:focus{border-color:#00d2ff;box-shadow:0 0 20px rgba(0,210,255,0.4)}
+button{width:100%;background:linear-gradient(90deg,#0096ff,#00d2ff);border:none;border-radius:12px;padding:15px;font-size:12px;font-weight:800;color:#fff;cursor:pointer;letter-spacing:1.5px;box-shadow:0 0 30px rgba(0,150,255,0.6);font-family:'Orbitron';transition:.3s}
+button:hover{transform:translateY(-2px);box-shadow:0 0 40px rgba(0,210,255,0.9)}
+button:disabled{opacity:0.6}
+#result{margin-top:18px;background:rgba(0,150,255,0.1);border:1px dashed #00d2ff;border-radius:14px;padding:18px;display:none;text-align:center;animation:glow 2s infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 10px rgba(0,210,255,0.2)}50%{box-shadow:0 0 25px rgba(0,210,255,0.4)}}
+#code{font-family:'Orbitron';font-size:34px;letter-spacing:6px;color:#fff;text-shadow:0 0 20px #00d2ff;margin:10px 0;font-weight:800}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.stat{background:rgba(0,0,0,0.4);border:1px solid rgba(0,180,255,0.25);border-radius:12px;padding:12px;text-align:center}
+.stat b{color:#00d2ff;font-family:'Orbitron';font-size:18px;display:block}
+.stat span{font-size:9px;color:#6bb6e0;letter-spacing:1px}
+.non-dev{margin-top:20px;background:linear-gradient(135deg, rgba(0,150,255,0.15), rgba(0,210,255,0.15));border:1px solid rgba(0,210,255,0.35);border-radius:14px;padding:16px;text-align:center;box-shadow:0 0 20px rgba(0,180,255,0.15)}
+.non-dev b{color:#00d2ff;font-family:'Orbitron';font-size:11px;letter-spacing:2px;display:block;margin-bottom:8px}
+.non-dev .name{color:#fff;font-size:15px;font-weight:700}
+.non-dev small{color:#6bb6e0;font-size:11px;display:block;margin-top:3px}
+.footer{margin-top:18px;text-align:center;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.footer a{color:#00d2ff;text-decoration:none;font-size:11px;border:1px solid rgba(0,180,255,0.35);padding:7px 16px;border-radius:20px;transition:.3s}
+.footer a:hover{background:rgba(0,180,255,0.15)}
 </style>
 </head>
 <body>
-<div id="welcome">
-<div class="w-logo">🤖</div>
-<div class="w-title">DXS <span>MULTI</span></div>
-<div class="w-sub">By Kçø4p Tech 💎</div>
-<div class="w-card">
-<b>👋 C'est quoi DXS MULTI BOT ?</b>
-<p>DXS MULTI BOT, c'est ton bot WhatsApp qui tourne <b>24h/24</b> sans s'arrêter. Tu connectes ton numéro, il gère tout à ta place.</p>
-<ul>
-<li>⚡ <span>Connexion en 10 secondes par code</span></li>
-<li>👥 <span>Gère plusieurs numéros en même temps</span></li>
-<li>💾 <span>Tout est sauvegardé, même si tu éteins ton phone</span></li>
-<li>👑 <span>Créé par Kçø4p Tech - 237687960259</span></li>
-</ul>
+<div class="container">
+<div class="logo-top">
+<div class="logo-box">
+<svg width="32" height="32" viewBox="0 0 24 24" fill="white"><path d="M19.05 4.9A9.91 9.91 0 0 0 12.04 2C6.51 2 2.01 6.48 2.01 11.99c0 1.76.46 3.48 1.33 4.99L2 22l5.17-1.35a9.97 9.97 0 0 0 4.87 1.24h.01c5.52 0 10.01-4.48 10.01-9.99 0-2.67-1.04-5.18-2.93-7-1.89-1.89-4.4-2.93-7.08-3zm-7.01 15.1h-.01a8.16 8.16 0 0 1-4.15-1.13l-.3-.18-3.07.8.82-2.99-.2-.31a8.19 8.19 0 0 1-1.26-4.38c0-4.53 3.7-8.21 8.25-8.21 2.2 0 4.27.86 5.83 2.41a8.18 8.18 0 0 1 2.41 5.81c0 4.53-3.7 8.21-8.25 8.21zm4.52-6.15c-.25-.13-1.47-.72-1.7-.81-.23-.08-.4-.12-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.38-1.72-.15-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.15.17-.25.25-.42.08-.17.04-.31-.02-.43-.06-.12-.56-1.35-.77-1.85-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07s.89 2.4 1.01 2.57c.12.17 1.75 2.67 4.24 3.75.59.26 1.05.41 1.41.52.59.19 1.13.16 1.55.1.47-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.07-.1-.23-.16-.48-.29z"/></svg>
 </div>
-<div class="w-loader"><div class="w-bar"></div></div>
-<button class="w-btn" onclick="document.getElementById('welcome').classList.add('hide')">🚀 COMMENCER</button>
+<div><h1>DXS MULTI</h1><div class="badge">BLUE NEON V14</div></div>
 </div>
-<div class="wrap">
-<div class="card">
-<div class="top"><div class="badge"><span class="dot"></span>MONGO CONNECTED</div><div class="ver">V4.4 Kçø4p</div></div>
-<div class="header"><div class="wa-box"><svg viewBox="0 0 24 24"><path d="M19.05 4.91A9.816 9.816 0 0 0 12.04 2c-5.46 0-9.91 4.44-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.86 9.86 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.44 9.91-9.91 0-2.65-1.03-5.14-2.91-7.01ZM12.04 20.48a8.14 8.14 0 0 1-4.15-1.14l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38 8.21 8.21 0 0 1 8.22-8.21c2.2 0 4.26.86 5.81 2.41a8.2 8.2 0 0 1 2.41 5.8 8.21 8.21 0 0 1-8.24 8.23Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.84-.86 2.05 0 1.21.88 2.38 1 2.54.12.17 1.73 2.64 4.19 3.7.59.25 1.05.4 1.4.51.59.19 1.12.16 1.54.1.47-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.11-.23-.17-.48-.29Z"/></svg></div><div><h1>DXS <span>MULTI</span></h1><div class="sub">WhatsApp Multi-Bot Officiel</div><div class="mongo">💾 MongoDB Actif • Kçø4p Tech 💎</div></div></div>
-<div class="dev-box"><div><div class="dev-name">DEV: <span>Kçø4p Tech</span></div><div style="font-size:10px;color:#7dd3fc">📱 687960259</div></div><a class="dev-link" href="https://wa.me/237687960259?text=Salut%20Kçø4p%20Tech%20-%20DXS%20MULTI" target="_blank">💬 Contacter</a></div>
-<div class="notice"><div class="notice-icon">⚠️</div><div class="notice-text"><b>IMPORTANT :</b> Les commandes du bot DXS MULTI fonctionnent <b>uniquement dans les groupes</b> sur WhatsApp normal.<br><br>Sur <b>WhatsApp Business</b>, ça fonctionne partout : dans vos conversations + groupes ✅</div></div>
-<label class="label">NUMÉRO WHATSAPP</label>
-<div class="input-wrap"><span class="flag">📱</span><input id="number" class="input" placeholder="237687960259"></div>
-<div id="error" class="error"></div>
-<button id="btn" class="btn" onclick="generate()">⚡ GÉNÉRER CODE</button>
-<div id="result" class="codebox">
-<div id="code" class="code">---- ----</div>
-<div style="font-size:11px;color:#7dd3fc;margin-top:8px">WhatsApp > Appareils liés > Lier avec numéro</div>
-<button id="copyBtn" class="copy-btn" onclick="copyCode()">📋 COPIER LE CODE</button>
+
+<div class="notice">
+<h3>📘 NOTICE D'UTILISATION</h3>
+<p>
+1️⃣ Entre ton numéro avec indicatif (ex: 237...)<br>
+2️⃣ Clique sur GENERER CODE PAIR<br>
+3️⃣ Va dans WhatsApp > Appareils liés > Lier avec code<br>
+4️⃣ Colle le code de 8 caractères<br>
+⚠️ Ne partage jamais ton code à personne !
+</p>
+</div>
+
+<div class="input-group">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="#00d2ff"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V21c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+<input id="number" placeholder="2376XXXXXXXX" maxlength="15">
+</div>
+
+<button id="btn" onclick="getCode()">⚡ GENERER CODE PAIR</button>
+
+<div id="result">
+<p style="color:#6bb6e0;font-size:10px;letter-spacing:3px">VOTRE CODE DE COUPLAGE</p>
+<div id="code">---- ----</div>
+<p style="color:#8abfdb;font-size:10px;margin-top:8px">Expire dans 40 secondes ⏳</p>
+</div>
+
+<div class="stats">
+<div class="stat"><b id="total">0</b><span>BOTS ACTIFS</span></div>
+<div class="stat"><b style="color:#00d2ff">ONLINE</b><span id="status">CHARGEMENT</span></div>
+</div>
+
+<div class="non-dev">
+<b>👑 NON DEV / PROPRIÉTAIRE</b>
+<div class="name">Kčø4p tech</div>
+<small>📱 237687960259</small>
+<small style="color:#00d2ff;margin-top:6px">© DXS MULTI V14 - 2026</small>
+</div>
+
+<div class="footer">
+<a href="https://whatsapp.com/channel/0029VbE0WHTKWEKo9iyxl43e" target="_blank">📢 Chaîne Officielle</a>
 </div>
 </div>
-<div class="card"><div class="bot-head"><b>🤖 BOTS CONNECTÉS</b><span class="count" id="count">0</span></div><div id="botList" class="bot-list"></div><div style="margin-top:14px;text-align:center;border-top:1px solid rgba(125,211,252,.1);padding-top:12px"><a href="https://wa.me/237687960259" style="color:#38bdf8;text-decoration:none;font-size:11px;font-weight:900">👑 Powered by Kçø4p Tech • 237687960259</a></div></div>
-</div>
+
 <script>
-setTimeout(()=>{document.getElementById('welcome').classList.add('hide')},4000);
-const API_BASE=location.origin;const ADMIN_KEY='DXS2026';const IS_ADMIN=new URLSearchParams(location.search).get('admin')===ADMIN_KEY;
-function showError(m){const e=document.getElementById('error');e.innerText='⚠️ '+m;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),4000)}
-
-// FONCTION COPIER CORRIGÉE
-function copyCode(){
- const el = document.getElementById('code');
- const raw = el.innerText.trim();
- // On bloque seulement si c'est encore le placeholder
- if(!raw || raw.includes('-') && raw.replace(/[^0-9A-Z]/gi,'').length < 4 || raw === '---- ----'){
-   return showError('Génère d\'abord un code valide');
- }
- const code = raw.replace(/\s/g,'');
- navigator.clipboard.writeText(code).then(()=>{
-  const btn=document.getElementById('copyBtn');
-  btn.innerText='✅ COPIÉ !';btn.classList.add('copied');
-  setTimeout(()=>{btn.innerText='📋 COPIER LE CODE';btn.classList.remove('copied');},2000);
- }).catch(()=>{
-   const t=document.createElement('textarea');t.value=code;document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t);
-   const btn=document.getElementById('copyBtn');btn.innerText='✅ COPIÉ !';btn.classList.add('copied');
-   setTimeout(()=>{btn.innerText='📋 COPIER LE CODE';btn.classList.remove('copied');},2000);
- });
+async function loadStatus(){try{const r=await fetch('/api/status');const d=await r.json();document.getElementById('total').innerText=d.total||0;document.getElementById('status').innerText=d.total>0?d.total+' CONNECTÉS':'AUCUN';}catch{document.getElementById('status').innerText='OFFLINE'}}
+loadStatus();setInterval(loadStatus,8000);
+async function getCode(){
+  const num=document.getElementById('number').value.replace(/\D/g,'');
+  const btn=document.getElementById('btn');
+  if(!num||num.length<10){alert('❌ Numéro invalide ! Ex: 237687960259');return;}
+  btn.disabled=true;btn.innerText='⏳ GÉNÉRATION EN COURS...';
+  try{
+    const r=await fetch('/api/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({number:num})});
+    const d=await r.json();
+    if(d.error)throw new Error(d.error);
+    document.getElementById('code').innerText=d.code;
+    document.getElementById('result').style.display='block';
+    btn.innerText='✅ CODE GÉNÉRÉ';
+  }catch(e){alert('Erreur: '+e.message);btn.innerText='⚡ GENERER CODE PAIR';}
+  finally{btn.disabled=false;setTimeout(()=>btn.innerText='⚡ GENERER CODE PAIR',4000)}
 }
-
-async function generate(){let raw=document.getElementById('number').value.replace(/[^0-9]/g,'');if(raw.length<10)return showError('Numéro invalide');const b=document.getElementById('btn');b.innerText='⏳ CONNEXION...';b.disabled=true;try{const r=await fetch(API_BASE+'/api/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({number:raw})});const d=await r.json();if(!r.ok)throw new Error(d.error);document.getElementById('code').innerText=d.code;document.getElementById('result').classList.add('show');}catch(e){showError(e.message)}finally{b.innerText='⚡ GÉNÉRER CODE';b.disabled=false}}
-async function loadBots(){try{const url=IS_ADMIN?API_BASE+'/api/status?admin='+ADMIN_KEY:API_BASE+'/api/status';const res=await fetch(url);const data=await res.json();const bots=data.bots||[];document.getElementById('count').innerText=data.total||bots.length;const list=document.getElementById('botList');if(!bots.length){list.innerHTML='<div style="text-align:center;padding:20px;color:#1e3a5f">😴 Aucun bot</div>';return}list.innerHTML=bots.map(n=>{let num=n.toString();let clean=num.replace(/[^0-9*]/g,'');let isBlurred=clean.includes('*');let display=isBlurred?clean:'+'+clean;let av=clean.slice(0,2);let del=IS_ADMIN&&!isBlurred?`<button onclick="deleteBot('${clean}')" style="background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.3);color:#fca5a5;padding:6px 10px;border-radius:10px;font-size:11px;font-weight:900">❌</button>`:'';return `<div class="bot-item"><div class="av">${av}</div><div style="flex:1"><div style="font-weight:800;font-size:13px">Bot ${display}</div><div style="font-size:11px;color:#7dd3fc">${isBlurred?'Protégé':'wa.me/'+clean}</div></div><div style="display:flex;gap:6px;align-items:center"><div style="font-size:9px;color:#7dd3fc;background:rgba(14,165,233,.15);padding:4px 8px;border-radius:100px;font-weight:900">● LIVE</div>${del}</div></div>`}).join('');}catch(e){}}
-async function deleteBot(num){if(!confirm('Supprimer +'+num+'?'))return;const r=await fetch(API_BASE+'/api/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({number:num,admin:ADMIN_KEY})});const d=await r.json();if(d.success){loadBots();}}
-loadBots();setInterval(loadBots,5000);
 </script>
 </body>
-                                                     </html>
+ </html>
