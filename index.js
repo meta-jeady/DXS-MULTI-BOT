@@ -20,9 +20,7 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
 const PORT = process.env.PORT || 3000;
-
 const SESSIONS_DIR = process.env.SESSIONS_DIR || path.join(__dirname, 'sessions');
-
 const PREFIX = '.';
 const OWNER_NUMBER = '237687960259';
 const ADMIN_KEY = process.env.ADMIN_KEY || 'DXS2026';
@@ -37,11 +35,13 @@ if (!fs.existsSync(SESSIONS_DIR)) {
     fs.mkdirSync(SESSIONS_DIR, { recursive: true });
 }
 
-const getNumber = (jid) => jid? jid.split(':')[0].split('@')[0].replace(/\D/g, '') : '';
+const getNumber = (jid) => {
+    if (!jid) return '';
+    return jid.split(':')[0].split('@')[0].replace(/\D/g, '');
+};
 
 async function startSession(number) {
     const sessionPath = path.join(SESSIONS_DIR, number);
-
     if (!fs.existsSync(sessionPath)) {
         fs.mkdirSync(sessionPath, { recursive: true });
     }
@@ -58,13 +58,14 @@ async function startSession(number) {
             creds: state.creds,
             keys: makeCacheableSignalKeyStore(state.keys, pino({ level: 'silent' }))
         },
-        markOnlineOnConnect: false,
+        markOnlineOnConnect: true,
         syncFullHistory: false,
-        emitOwnEvents: true,
+        emitOwnEvents: true, // IMPORTANT : privé + tests
         connectTimeoutMs: 60000,
         defaultQueryTimeoutMs: 60000,
-        keepAliveIntervalMs: 30000,
+        keepAliveIntervalMs: 25000,
         generateHighQualityLinkPreview: true,
+        getMessage: async () => undefined
     });
 
     sessions[number] = {
@@ -86,12 +87,10 @@ async function startSession(number) {
 
         if (connection === 'close') {
             const statusCode = lastDisconnect?.error?.output?.statusCode;
-            const shouldReconnect = statusCode!== DisconnectReason.loggedOut;
-
+            const shouldReconnect = statusCode !== DisconnectReason.loggedOut;
             console.log(`❌ Déconnecté ${number} | Code: ${statusCode}`);
 
             if (shouldReconnect) {
-                console.log(`🔄 Reconnexion ${number} dans 3s...`);
                 setTimeout(() => startSession(number), 3000);
             } else {
                 delete sessions[number];
@@ -102,62 +101,55 @@ async function startSession(number) {
         }
     });
 
+    // WELCOME
     sock.ev.on('group-participants.update', async (update) => {
         try {
             const { id, participants, action } = update;
-            if (action!== 'add') return;
+            if (action !== 'add') return;
             if (!sessions[number]?.welcome) return;
 
             const metadata = await sock.groupMetadata(id);
-            const groupName = metadata.subject;
-
             for (const participant of participants) {
                 const userNum = getNumber(participant);
                 if (userNum === getNumber(sock.user?.id)) continue;
 
-                const welcomeText = `╭───「 *👋 BIENVENUE* 」
+                await sock.sendMessage(id, {
+                    text: `╭───「 *👋 BIENVENUE* 」
 │
-│ Salut @${userNum}!
+│ Salut @${userNum} !
 │
-│ Tu viens de rejoindre :
-│ *${groupName}*
+│ Groupe : *${metadata.subject}*
 │
-│ Respecte les règles
-│ et amuse-toi bien 🎉
-│
-│ *Vieuw channel 👇👇*
+│ *Vieuw channel 👇*
 │ ${CHANNEL_URL}
 │
 ╰───────────────
-> DXS BOT V13 PRO`;
-
-                await sock.sendMessage(id, {
-                    text: welcomeText,
+> DXS BOT`,
                     mentions: [participant]
                 });
             }
         } catch (e) {
-            console.error('Erreur welcome:', e);
+            console.error('welcome error:', e.message);
         }
     });
 
-    sock.ev.on('messages.upsert', async ({ messages }) => {
+    // MESSAGES (groupe + privé)
+    sock.ev.on('messages.upsert', async ({ messages, type }) => {
         try {
+            if (type !== 'notify') return;
             const msg = messages[0];
-            if (!msg.message) return;
+            if (!msg?.message) return;
 
             const from = msg.key.remoteJid;
             if (!from || from === 'status@broadcast') return;
 
             const isGroup = from.endsWith('@g.us');
-            const sender = msg.key.participant || msg.key.remoteJid;
+            const sender = msg.key.participant || from;
             const senderNum = getNumber(sender);
             const botNum = getNumber(sock.user?.id || number);
-            const ownerNum = number;
-
             const isOwner =
                 msg.key.fromMe ||
-                senderNum === ownerNum ||
+                senderNum === number ||
                 senderNum === botNum ||
                 senderNum === OWNER_NUMBER;
 
@@ -166,65 +158,58 @@ async function startSession(number) {
                 msg.message.extendedTextMessage?.text ||
                 msg.message.imageMessage?.caption ||
                 msg.message.videoMessage?.caption ||
+                msg.message.buttonsResponseMessage?.selectedDisplayText ||
+                msg.message.listResponseMessage?.title ||
                 '';
 
+            // ===== ANTI-LIEN =====
             if (sessions[number]?.antilink && isGroup && text && /https?:\/\/|www\./i.test(text)) {
-                const metadata = await sock.groupMetadata(from);
-                const participant = metadata.participants.find(p => getNumber(p.id) === senderNum);
-                const isAdmin = participant?.admin === 'admin' || participant?.admin === 'superadmin';
-
-                if (isOwner || isAdmin) return;
-
-                const warnKey = `${from}_${senderNum}`;
-                warnings[warnKey] = (warnings[warnKey] || 0) + 1;
-                const count = warnings[warnKey];
-
                 try {
-                    await sock.sendMessage(from, { delete: msg.key });
-                } catch {}
+                    const metadata = await sock.groupMetadata(from);
+                    const participant = metadata.participants.find(p => getNumber(p.id) === senderNum);
+                    const isAdmin = participant?.admin === 'admin' || participant?.admin === 'superadmin';
+                    if (isOwner || isAdmin) return;
 
-                if (count < 3) {
-                    await sock.sendMessage(from, {
-                        text: `╭───「 *⚠️ ANTI-LIEN* 」
-│
-│ @${senderNum}
-│
-│ Les liens sont *interdits*.
-│
-│ Avertissement : *${count}/3*
-│
-╰───────────────`,
-                        mentions: [sender]
-                    });
-                } else {
-                    await sock.sendMessage(from, {
-                        text: `╭───「 *❌ EXPULSION* 」
-│
-│ @${senderNum} expulsé.
-│ Raison : 3 liens
-╰───────────────`,
-                        mentions: [sender]
-                    });
+                    const warnKey = `\( {from}_ \){senderNum}`;
+                    warnings[warnKey] = (warnings[warnKey] || 0) + 1;
+                    const count = warnings[warnKey];
+
                     try {
-                        await sock.groupParticipantsUpdate(from, [sender], 'remove');
-                    } catch {
-                        await sock.sendMessage(from, { text: '⚠️ Bot doit être *admin*.' });
+                        await sock.sendMessage(from, { delete: msg.key });
+                    } catch {}
+
+                    if (count < 3) {
+                        await sock.sendMessage(from, {
+                            text: `⚠️ *ANTI-LIEN*\n@\( {senderNum}\nAvertissement * \){count}/3*`,
+                            mentions: [sender]
+                        });
+                    } else {
+                        await sock.sendMessage(from, {
+                            text: `❌ @${senderNum} expulsé (3 liens)`,
+                            mentions: [sender]
+                        });
+                        try {
+                            await sock.groupParticipantsUpdate(from, [sender], 'remove');
+                        } catch {
+                            await sock.sendMessage(from, { text: '⚠️ Bot doit être admin' });
+                        }
+                        delete warnings[warnKey];
                     }
-                    delete warnings[warnKey];
+                } catch (e) {
+                    console.error('antilink:', e.message);
                 }
                 return;
             }
 
-            if (!text ||!text.startsWith(PREFIX)) return;
+            if (!text || !text.startsWith(PREFIX)) return;
 
             const args = text.slice(PREFIX.length).trim().split(/ +/);
-            const command = args.shift().toLowerCase();
+            const command = (args.shift() || '').toLowerCase();
 
             const getGroupAdmins = async () => {
                 if (!isGroup) return { isAdmin: false, isBotAdmin: false, metadata: null };
                 const metadata = await sock.groupMetadata(from);
                 let isAdmin = false, isBotAdmin = false;
-
                 for (const p of metadata.participants) {
                     const pNum = getNumber(p.id);
                     const isAdm = p.admin === 'admin' || p.admin === 'superadmin';
@@ -235,47 +220,38 @@ async function startSession(number) {
                 return { isAdmin, isBotAdmin, metadata };
             };
 
+            // ===== COMMANDES (groupe + privé) =====
             if (command === 'menu') {
-                const menuText = `
-╭━━━〔 *🤖 D×S BØT V13 PRO* 〕━━━╮
+                const menuText = `╭━━━〔 *🤖 DXS BOT V13* 〕━━━╮
+┃ 👑 Owner : ${OWNER_NUMBER}
+┃ ⚙️ Prefix : ${PREFIX}
+┃ 📡 Bots : ${Object.keys(sessions).length}
 ┃
-┃ 👑 *OWNER* : ${OWNER_NUMBER}
-┃ ⚙️ *PREFIX* : [ ${PREFIX} ]
-┃ 🚀 *VERSION* : 13.0 PRO MAX
-┃ 📡 *BOTS ACTIFS* : ${Object.keys(sessions).length}
+┣━━ *GENERAL*
+┃ ${PREFIX}ping
+┃ ${PREFIX}menu
+┃ ${PREFIX}info
+┃ ${PREFIX}owner
+┃ ${PREFIX}jid
+┃ ${PREFIX}restart
+┃ ${PREFIX}logo
 ┃
-┣━━━〔 *⚡ GENERAL* 〕━━━
-┃ ➤ *${PREFIX}ping*
-┃ ➤ *${PREFIX}menu*
-┃ ➤ *${PREFIX}info*
-┃ ➤ *${PREFIX}owner*
-┃ ➤ *${PREFIX}jid*
-┃ ➤ *${PREFIX}restart*
-┃ ➤ *${PREFIX}logo*
+┣━━ *GROUPE*
+┃ ${PREFIX}tagall
+┃ ${PREFIX}hidetag
+┃ ${PREFIX}open / close
+┃ ${PREFIX}kick @user
+┃ ${PREFIX}promote / demote
+┃ ${PREFIX}welcome on/off
 ┃
-┣━━━〔 *👥 GROUPE* 〕━━━
-┃ ➤ *${PREFIX}tagall*
-┃ ➤ *${PREFIX}hidetag*
-┃ ➤ *${PREFIX}open*
-┃ ➤ *${PREFIX}close*
-┃ ➤ *${PREFIX}kick @user*
-┃ ➤ *${PREFIX}promote @user*
-┃ ➤ *${PREFIX}demote @user*
-┃ ➤ *${PREFIX}welcome on/off*
-┃
-┣━━━〔 *🛡️ OUTILS* 〕━━━
-┃ ➤ *${PREFIX}antilink on/off*
-┃ ➤ *${PREFIX}vv*
-┃
-╰━━━━━━━━━━━━━━━━━━━━━━━╯
+┣━━ *OUTILS*
+┃ ${PREFIX}antilink on/off
+┃ ${PREFIX}vv
+╰━━━━━━━━━━━━━━━━━━╯
 
-*📢 CHAINE :*
-${CHANNEL_URL}
-
-*🌐 PANEL :*
-${PANEL_URL}
-
-> *© PØWÈRED BY kčø4p tech 🫡*`;
+📢 ${CHANNEL_URL}
+🌐 ${PANEL_URL}
+> kčø4p tech`;
 
                 if (fs.existsSync(LOGO_PATH)) {
                     await sock.sendMessage(from, {
@@ -288,54 +264,40 @@ ${PANEL_URL}
             }
 
             else if (command === 'ping') {
-                const start = Date.now();
-                const sent = await sock.sendMessage(from, { text: '🏓 *Calcul en cours...*' });
-                const latency = Date.now() - start;
+                const t = Date.now();
+                const sent = await sock.sendMessage(from, { text: '🏓 ...' });
                 await sock.sendMessage(from, {
-                    text: `╭───「 *🏓 PING* 」
-│ ⚡ *Latence* : *${latency} ms*
-│ 🤖 *Bot* : *DXS V13 PRO*
-╰───────────────`,
+                    text: `🏓 *Pong* : ${Date.now() - t} ms`,
                     edit: sent.key
                 });
             }
 
             else if (command === 'info') {
                 await sock.sendMessage(from, {
-                    text: `╭───「 *INFO BOT* 」
-│ 🤖 *DXS V13 PRO MAX*
-│ 👑 *Owner:* ${OWNER_NUMBER}
-│ 📌 *Prefix:* *${PREFIX}*
-│ 🌐 *Total Bots:* *${Object.keys(sessions).length}*
-│ 📢 *Chaîne:* ${CHANNEL_URL}
-╰───────────────`
+                    text: `🤖 *DXS V13*\n👑 ${OWNER_NUMBER}\n📡 Bots: ${Object.keys(sessions).length}\n🌐 ${PANEL_URL}`
                 });
             }
 
             else if (command === 'owner') {
                 await sock.sendMessage(from, {
-                    text: `👑 *Owner D×S* : wa.me/${OWNER_NUMBER}
-
-📢 *Chaîne* : ${CHANNEL_URL}
-
-https://wa.me/${OWNER_NUMBER}`
+                    text: `👑 *Owner*\nhttps://wa.me/${OWNER_NUMBER}\n\n📢 ${CHANNEL_URL}`
                 });
             }
 
             else if (command === 'jid') {
-                await sock.sendMessage(from, { text: `*ID:* \`${from}\`` });
+                await sock.sendMessage(from, { text: `ID:\n${from}` });
             }
 
             else if (command === 'restart' && isOwner) {
-                await sock.sendMessage(from, { text: '*🔄 Redémarrage...*' });
+                await sock.sendMessage(from, { text: '🔄 Restart...' });
                 delete sessions[number];
                 process.exit(1);
             }
 
             else if ((command === 'logo' || command === 'setpp') && isOwner) {
                 const quoted = msg.message?.extendedTextMessage?.contextInfo?.quotedMessage;
-                if (!quoted ||!quoted.imageMessage) {
-                    return sock.sendMessage(from, { text: '❌ *Réponds à une image avec.logo*' });
+                if (!quoted?.imageMessage) {
+                    return sock.sendMessage(from, { text: '❌ Réponds à une image avec .logo' });
                 }
                 try {
                     const buffer = await downloadMediaMessage(
@@ -345,51 +307,49 @@ https://wa.me/${OWNER_NUMBER}`
                         { logger: pino({ level: 'silent' }), reuploadRequest: sock.updateMediaMessage }
                     );
                     await sock.updateProfilePicture(sock.user.id, buffer);
-                    await sock.sendMessage(from, { text: '✅ *Logo mis à jour!*' });
+                    await sock.sendMessage(from, { text: '✅ Logo OK' });
                 } catch {
-                    await sock.sendMessage(from, { text: '❌ *Erreur logo.*' });
+                    await sock.sendMessage(from, { text: '❌ Erreur logo' });
                 }
             }
 
             else if ((command === 'antilink' || command === 'antilnk') && isOwner) {
-                if (!args[0] ||!['on', 'off'].includes(args[0].toLowerCase())) {
-                    return sock.sendMessage(from, { text: '*Usage:* *.antilink on/off*' });
+                if (!args[0] || !['on', 'off'].includes(args[0].toLowerCase())) {
+                    return sock.sendMessage(from, { text: 'Usage: .antilink on/off' });
                 }
                 sessions[number].antilink = args[0].toLowerCase() === 'on';
                 await sock.sendMessage(from, {
-                    text: sessions[number].antilink? '✅ *Anti-lien ACTIVÉ*' : '❌ *Anti-lien DÉSACTIVÉ*'
+                    text: sessions[number].antilink ? '✅ Anti-lien ON' : '❌ Anti-lien OFF'
                 });
             }
 
             else if (command === 'welcome' && isOwner) {
-                if (!args[0] ||!['on', 'off'].includes(args[0].toLowerCase())) {
-                    return sock.sendMessage(from, { text: '*Usage:* *.welcome on/off*' });
+                if (!args[0] || !['on', 'off'].includes(args[0].toLowerCase())) {
+                    return sock.sendMessage(from, { text: 'Usage: .welcome on/off' });
                 }
                 sessions[number].welcome = args[0].toLowerCase() === 'on';
                 await sock.sendMessage(from, {
-                    text: sessions[number].welcome? '✅ *Welcome ON*' : '❌ *Welcome OFF*'
+                    text: sessions[number].welcome ? '✅ Welcome ON' : '❌ Welcome OFF'
                 });
             }
 
             else if (command === 'tagall' && isGroup) {
                 const { isAdmin, isBotAdmin, metadata } = await getGroupAdmins();
-                if (!isAdmin) return sock.sendMessage(from, { text: '❌ *Admins seulement*' });
-                if (!isBotAdmin &&!isOwner) return sock.sendMessage(from, { text: '❌ *Bot doit être admin*' });
+                if (!isAdmin) return sock.sendMessage(from, { text: '❌ Admins only' });
+                if (!isBotAdmin && !isOwner) return sock.sendMessage(from, { text: '❌ Bot admin requis' });
 
-                let txt = `*📢 TAG ALL - ${metadata.subject}*\n\n`;
-                let mentions = [];
-                for (let mem of metadata.participants) {
-                    txt += `➤ @${getNumber(mem.id)}\n`;
-                    mentions.push(mem.id);
-                }
-                txt += `\n*📢 Chaîne:* ${CHANNEL_URL}`;
+                let txt = `*📢 TAG ALL*\n${metadata.subject}\n\n`;
+                const mentions = metadata.participants.map(p => {
+                    txt += `@${getNumber(p.id)}\n`;
+                    return p.id;
+                });
                 await sock.sendMessage(from, { text: txt, mentions });
             }
 
             else if (command === 'hidetag' && isGroup) {
                 const { isAdmin, isBotAdmin, metadata } = await getGroupAdmins();
-                if (!isAdmin) return sock.sendMessage(from, { text: '❌ *Admins seulement*' });
-                if (!isBotAdmin &&!isOwner) return sock.sendMessage(from, { text: '❌ *Bot doit être admin*' });
+                if (!isAdmin) return sock.sendMessage(from, { text: '❌ Admins only' });
+                if (!isBotAdmin && !isOwner) return sock.sendMessage(from, { text: '❌ Bot admin requis' });
 
                 await sock.sendMessage(from, {
                     text: args.join(' ') || '📢',
@@ -399,144 +359,117 @@ https://wa.me/${OWNER_NUMBER}`
 
             else if (command === 'open' && isGroup) {
                 const { isAdmin, isBotAdmin } = await getGroupAdmins();
-                if (!isAdmin) return sock.sendMessage(from, { text: '❌ *Admins seulement*' });
-                if (!isBotAdmin &&!isOwner) return sock.sendMessage(from, { text: '❌ *Bot doit être admin*' });
-
+                if (!isAdmin || (!isBotAdmin && !isOwner)) return;
                 await sock.groupSettingUpdate(from, 'not_announcement');
-                await sock.sendMessage(from, { text: '*🔓 Groupe OUVERT*' });
+                await sock.sendMessage(from, { text: '🔓 Groupe ouvert' });
             }
 
             else if (command === 'close' && isGroup) {
                 const { isAdmin, isBotAdmin } = await getGroupAdmins();
-                if (!isAdmin) return sock.sendMessage(from, { text: '❌ *Admins seulement*' });
-                if (!isBotAdmin &&!isOwner) return sock.sendMessage(from, { text: '❌ *Bot doit être admin*' });
-
+                if (!isAdmin || (!isBotAdmin && !isOwner)) return;
                 await sock.groupSettingUpdate(from, 'announcement');
-                await sock.sendMessage(from, { text: '*🔒 Groupe FERMÉ*' });
+                await sock.sendMessage(from, { text: '🔒 Groupe fermé' });
             }
 
             else if (command === 'kick' && isGroup) {
                 const { isAdmin, isBotAdmin } = await getGroupAdmins();
-                if (!isAdmin) return sock.sendMessage(from, { text: '❌ *Admins seulement*' });
-                if (!isBotAdmin &&!isOwner) return sock.sendMessage(from, { text: '❌ *Bot doit être admin*' });
-
+                if (!isAdmin || (!isBotAdmin && !isOwner)) return;
                 const user = msg.message.extendedTextMessage?.contextInfo?.mentionedJid?.[0];
-                if (!user) return sock.sendMessage(from, { text: '❌ *.kick @user*' });
-
+                if (!user) return sock.sendMessage(from, { text: '❌ .kick @user' });
                 await sock.groupParticipantsUpdate(from, [user], 'remove');
-                await sock.sendMessage(from, {
-                    text: `✅ *@${getNumber(user)} expulsé*`,
-                    mentions: [user]
-                });
+                await sock.sendMessage(from, { text: `✅ @${getNumber(user)} kick`, mentions: [user] });
             }
 
             else if (command === 'promote' && isGroup) {
                 const { isAdmin, isBotAdmin } = await getGroupAdmins();
-                if (!isAdmin) return;
-                if (!isBotAdmin &&!isOwner) return sock.sendMessage(from, { text: '❌ *Bot doit être admin*' });
-
+                if (!isAdmin || (!isBotAdmin && !isOwner)) return;
                 const user = msg.message.extendedTextMessage?.contextInfo?.mentionedJid?.[0];
                 if (!user) return;
-
                 await sock.groupParticipantsUpdate(from, [user], 'promote');
-                await sock.sendMessage(from, {
-                    text: `✅ *@${getNumber(user)} admin*`,
-                    mentions: [user]
-                });
+                await sock.sendMessage(from, { text: `✅ @${getNumber(user)} admin`, mentions: [user] });
             }
 
             else if (command === 'demote' && isGroup) {
                 const { isAdmin, isBotAdmin } = await getGroupAdmins();
-                if (!isAdmin) return;
-                if (!isBotAdmin &&!isOwner) return sock.sendMessage(from, { text: '❌ *Bot doit être admin*' });
-
+                if (!isAdmin || (!isBotAdmin && !isOwner)) return;
                 const user = msg.message.extendedTextMessage?.contextInfo?.mentionedJid?.[0];
                 if (!user) return;
-
                 await sock.groupParticipantsUpdate(from, [user], 'demote');
-                await sock.sendMessage(from, {
-                    text: `✅ *@${getNumber(user)} plus admin*`,
-                    mentions: [user]
-                });
+                await sock.sendMessage(from, { text: `✅ @${getNumber(user)} demote`, mentions: [user] });
             }
 
             else if (command === 'vv') {
                 const quoted = msg.message?.extendedTextMessage?.contextInfo?.quotedMessage;
                 if (!quoted) {
-                    return sock.sendMessage(from, { text: '❌ *Réponds à un view-once avec.vv*' });
+                    return sock.sendMessage(from, { text: '❌ Réponds à un view-once avec .vv' });
                 }
-
                 try {
                     let mediaType = Object.keys(quoted)[0];
                     let media = quoted[mediaType];
 
                     if (['viewOnceMessageV2', 'viewOnceMessage', 'viewOnceMessageV2Extension'].includes(mediaType)) {
-                        mediaType = Object.keys(media.message)[0];
-                        media = media.message[mediaType];
+                        const inner = media.message || media;
+                        mediaType = Object.keys(inner)[0];
+                        media = inner[mediaType];
                     }
 
                     const buffer = await downloadMediaMessage(
-                        { message: { [mediaType]: media } },
+                        { message: { [mediaType]: media }, key: msg.key },
                         'buffer',
                         {},
                         { logger: pino({ level: 'silent' }), reuploadRequest: sock.updateMediaMessage }
                     );
 
-                    if (mediaType === 'imageMessage') {
-                        await sock.sendMessage(from, { image: buffer, caption: media.caption || '' });
-                    } else if (mediaType === 'videoMessage') {
-                        await sock.sendMessage(from, { video: buffer, caption: media.caption || '' });
-                    } else if (mediaType === 'audioMessage') {
+                    if (mediaType.includes('image')) {
+                        await sock.sendMessage(from, { image: buffer, caption: media.caption || '✅ VV' });
+                    } else if (mediaType.includes('video')) {
+                        await sock.sendMessage(from, { video: buffer, caption: media.caption || '✅ VV' });
+                    } else if (mediaType.includes('audio')) {
                         await sock.sendMessage(from, {
                             audio: buffer,
                             mimetype: media.mimetype || 'audio/ogg; codecs=opus',
-                            ptt: media.ptt || false
+                            ptt: true
                         });
+                    } else {
+                        await sock.sendMessage(from, { text: '❌ Type non supporté' });
                     }
-
-                    await sock.sendMessage(from, {
-                        text: `✅ *VUE UNIQUE DÉBLOQUÉE!*\n\n📢 *Chaîne :*\n${CHANNEL_URL}`
-                    });
-                } catch {
-                    await sock.sendMessage(from, { text: '❌ *Impossible de récupérer.*' });
+                } catch (e) {
+                    console.error('vv:', e.message);
+                    await sock.sendMessage(from, { text: '❌ Impossible de récupérer le view-once' });
                 }
             }
 
         } catch (e) {
-            console.error(e);
+            console.error('messages.upsert:', e);
         }
     });
 
     return sock;
 }
 
+// Reload sessions (Render restart)
 if (fs.existsSync(SESSIONS_DIR)) {
-    const folders = fs.readdirSync(SESSIONS_DIR);
-    console.log(`📂 Sessions trouvées: ${folders.length}`);
-    folders.forEach(n => {
+    for (const n of fs.readdirSync(SESSIONS_DIR)) {
         try {
             if (fs.statSync(path.join(SESSIONS_DIR, n)).isDirectory()) {
-                console.log(`🔄 Rechargement session: ${n}`);
+                console.log(`🔄 Reload: ${n}`);
                 startSession(n);
             }
-        } catch (e) {
-            console.error(`Erreur reload ${n}:`, e.message);
-        }
-    });
+        } catch {}
+    }
 }
 
+// API PAIR
 app.post('/api/pair', async (req, res) => {
     let { number } = req.body;
     if (!number) return res.status(400).json({ error: 'Numéro requis' });
-
     number = number.replace(/\D/g, '');
     if (number.length < 10 || number.length > 15) {
         return res.status(400).json({ error: 'Numéro invalide' });
     }
 
     const sessionPath = path.join(SESSIONS_DIR, number);
-
-        try {
+    try {
         if (fs.existsSync(sessionPath)) {
             try { fs.rmSync(sessionPath, { recursive: true, force: true }); } catch {}
             if (sessions[number]) {
@@ -546,77 +479,32 @@ app.post('/api/pair', async (req, res) => {
             await new Promise(r => setTimeout(r, 1500));
         }
 
-        console.log(`🔄 Création session ${number}...`);
         const sock = await startSession(number);
+        await new Promise(r => setTimeout(r, 3500));
 
-        await new Promise((resolve) => {
-            const t = setTimeout(resolve, 4000);
-            const check = () => {
-                if (sock.authState?.creds) {
-                    clearTimeout(t);
-                    resolve();
-                }
-            };
-            sock.ev.on('connection.update', check);
-            setTimeout(check, 2000);
-        });
-
-        await new Promise(r => setTimeout(r, 1500));
-
-        if (sock.authState.creds.registered) {
+        if (sock.authState?.creds?.registered) {
             return res.json({ message: 'Déjà connecté', registered: true });
         }
 
-        console.log(`📲 Génération code ${number}...`);
         const code = await sock.requestPairingCode(number);
         const formattedCode = code?.match(/.{1,4}/g)?.join('-') || code;
-
-        console.log(`✅ CODE: ${formattedCode} pour ${number}`);
-        res.json({
-            code: formattedCode,
-            number,
-            message: 'Entre ce code dans WhatsApp'
-        });
+        console.log(`✅ CODE ${number}: ${formattedCode}`);
+        res.json({ code: formattedCode, number });
     } catch (e) {
-        console.error('Erreur pairing:', e);
-        res.status(500).json({ error: e.message || 'Erreur code - Réessaie' });
+        console.error(e);
+        res.status(500).json({ error: e.message || 'Erreur pairing' });
     }
 });
 
 app.get('/api/status', (req, res) => {
-    const isAdmin = req.query.admin === ADMIN_KEY;
-    const allBots = Object.keys(sessions);
-
-    if (!isAdmin) {
-        const blurred = allBots.map(n => `${n.slice(0,4)}****${n.slice(-4)}`);
-        return res.json({ total: allBots.length, bots: blurred, protected: true });
+    const bots = Object.keys(sessions);
+    if (req.query.admin !== ADMIN_KEY) {
+        return res.json({
+            total: bots.length,
+            bots: bots.map(n => `\( {n.slice(0, 4)}**** \){n.slice(-4)}`)
+        });
     }
-
-    res.json({
-        total: allBots.length,
-        bots: allBots,
-        totalBots: allBots.length,
-        uptime: Math.floor(process.uptime())
-    });
-});
-
-app.post('/api/delete', (req, res) => {
-    const { number, admin } = req.body;
-    if (admin!== ADMIN_KEY) return res.status(403).json({ error: 'Non autorisé' });
-
-    const clean = String(number || '').replace(/\D/g, '');
-    if (sessions[clean]) {
-        try { sessions[clean].sock?.end?.(); } catch {}
-        delete sessions[clean];
-    }
-
-    const dir = path.join(SESSIONS_DIR, clean);
-    if (fs.existsSync(dir)) {
-        fs.rmSync(dir, { recursive: true, force: true });
-    }
-
-    console.log(`🗑️ Supprimé ${clean}`);
-    res.json({ success: true, bots: Object.keys(sessions) });
+    res.json({ total: bots.length, bots, uptime: Math.floor(process.uptime()) });
 });
 
 app.get('/', (req, res) => {
@@ -624,9 +512,6 @@ app.get('/', (req, res) => {
 });
 
 app.listen(PORT, () => {
-    console.log(`🌐 DXS V13 PRO LIVE port ${PORT}`);
+    console.log(`🌐 DXS V13 LIVE :${PORT}`);
     console.log(`📁 Sessions: ${SESSIONS_DIR}`);
-    console.log(`🖼️ Logo: ${fs.existsSync(LOGO_PATH)? 'OK' : 'Manquant'}`);
-    console.log(`🤖 Bots en mémoire: ${Object.keys(sessions).length}`);
 });
-        
