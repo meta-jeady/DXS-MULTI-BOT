@@ -14,7 +14,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 const PORT = Number(process.env.PORT || 3000);
 const PREFIX = process.env.PREFIX || '.';
-const OWNER_NUMBER = String(process.env.OWNER_NUMBER || '237687960259').replace(/\D/g, '');
+const OWNER_NUMBER = String(process.env.OWNER_NUMBER || 't.me/metajeady').replace(/\D/g, '');
 const ADMIN_KEY = process.env.ADMIN_KEY || 'DXS2026';
 const CHANNEL_URL = process.env.CHANNEL_URL || 'https://whatsapp.com/channel/0029VbE0WHTKWEKo9iyxl43e';
 const PANEL_URL = process.env.PANEL_URL || 'https://mon-bot-13-2.onrender.com/';
