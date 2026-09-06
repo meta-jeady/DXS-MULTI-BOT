@@ -16,6 +16,7 @@ body::after{content:"";position:fixed;width:400px;height:400px;right:-180px;bott
 .brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800}
 .brand-icon{width:38px;height:38px;border-radius:12px;display:flex;justify-content:center;align-items:center;background:#000;box-shadow:0 0 25px #22c55e88;border:1px solid #22c55e55;overflow:hidden}
 .brand-icon img{width:100%;height:100%;object-fit:cover}
+.wa-icon{width:38px;height:38px;border-radius:12px;display:flex;justify-content:center;align-items:center;background:#22c55e;color:#000;font-size:20px;box-shadow:0 0 20px #22c55e88;animation:pulse 2s infinite}
 .pro{font-size:9px;padding:4px 7px;border-radius:6px;background:#22c55e22;color:#4ade80;border:1px solid #22c55e33}
 .container{width:92%;max-width:1050px;margin:35px auto}
 .hero{display:grid;grid-template-columns:1.2fr .8fr;gap:20px}
@@ -35,11 +36,16 @@ body::after{content:"";position:fixed;width:400px;height:400px;right:-180px;bott
 .input-box{display:flex;gap:8px}
 .input-box input{flex:1;padding:15px;border:1px solid #ffffff12;border-radius:13px;background:#000;color:white;text-align:center;outline:none}
 .input-box input:focus{border-color:#22c55e;box-shadow:0 0 20px #22c55e33}
-.pair-btn{padding:0 20px;border:0;border-radius:13px;cursor:pointer;color:#000;font-weight:800;background:linear-gradient(135deg,#4ade80,#22c55e);box-shadow:0 8px 25px #22c55e55}
+/* BOUTON QUI CLIGNOTE HACKER */
+.pair-btn{padding:0 20px;border:0;border-radius:13px;cursor:pointer;color:#000;font-weight:800;background:linear-gradient(135deg,#4ade80,#22c55e);box-shadow:0 8px 25px #22c55e55;animation:blinkBtn 1.2s infinite}
+@keyframes blinkBtn{0%,100%{box-shadow:0 0 15px #22c55e;transform:scale(1)}50%{box-shadow:0 0 30px #22c55e,0 0 50px #22c55e88;transform:scale(1.03)}}
 .code-box{display:none;margin-top:15px;padding:15px;border-radius:15px;border:1px dashed #22c55e66;background:#000;align-items:center;justify-content:space-between}
 .code{font-size:22px;font-weight:bold;letter-spacing:5px;color:#4ade80;cursor:pointer}
 .copy{border:0;padding:8px 12px;border-radius:9px;cursor:pointer;color:white;background:#22c55e22;border:1px solid #22c55e33}
-.side-card{padding:25px}.logo{width:115px;height:115px;margin:5px auto 20px;display:block;border-radius:50%;object-fit:cover;border:3px solid #22c55e;box-shadow:0 0 20px #22c55e99}
+.side-card{padding:25px;text-align:center}
+.logo-wrap{position:relative;width:115px;height:115px;margin:5px auto 20px}
+.logo{width:115px;height:115px;display:block;border-radius:50%;object-fit:cover;border:3px solid #22c55e;box-shadow:0 0 20px #22c55e99}
+.wa-badge{position:absolute;bottom:2px;right:2px;width:36px;height:36px;border-radius:50%;background:#22c55e;border:3px solid #0a0a0f;display:flex;justify-content:center;align-items:center;color:#000;font-size:18px;box-shadow:0 0 15px #22c55e}
 .status{text-align:center;padding:18px;border-radius:16px;background:#000;border:1px solid #ffffff0d}
 .status-dot{width:10px;height:10px;display:inline-block;border-radius:50%;background:#22c55e;box-shadow:0 0 12px #22c55e;margin-right:6px;animation:pulse 2s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
@@ -56,17 +62,21 @@ body::after{content:"";position:fixed;width:400px;height:400px;right:-180px;bott
 </head>
 <body>
 <header class="header">
-<div class="brand"><div class="brand-icon"><img src="logo.jpg" onerror="this.src='https://tmpfiles.org/dl/wlw22rrYni5f/img-20260821-wa0054.jpg'"></div>D×S MULTI BOT<span class="pro">PRO</span></div>
+<div class="brand">
+<div class="brand-icon"><img src="logo.jpg" onerror="this.src='https://tmpfiles.org/dl/wlw22rrYni5f/img-20260821-wa0054.jpg'"></div>
+<div class="wa-icon"><i class="fab fa-whatsapp"></i></div>
+D×S MULTI BOT<span class="pro">PRO</span>
+</div>
 </header>
 <main class="container">
 <div class="hero">
 <section class="card main-card">
-<span class="badge"><i class="fas fa-bolt"></i> D×S MULTI BOT • kčø4p tech</span>
+<span class="badge"><i class="fab fa-whatsapp" style="font-size:14px"></i> WHATSAPP MULTI DEVICE • D×S MULTI BOT</span>
 <h1>D×S MULTI BOT <span class="gradient">PRO</span></h1>
-<p class="description">Interface pro multi-bots WhatsApp. Antilink auto, 99% uptime. Vert néon édition.</p>
+<p class="description">Interface pro multi-bots WhatsApp. Logo + WhatsApp logo combinés. Vert néon édition.</p>
 <div class="dev"><div class="dev-left"><div class="dev-avatar"><img src="logo.jpg" onerror="this.src='https://tmpfiles.org/dl/wlw22rrYni5f/img-20260821-wa0054.jpg'"></div><div><div style="font-size:12px;font-weight:bold">kčø4p tech</div><div style="margin-top:4px;color:#697386;font-size:10px">D×S MULTI BOT Owner</div></div></div><div class="online">● ONLINE</div></div>
 <div class="pair-title"><i class="fab fa-whatsapp" style="color:#22c55e"></i> Connexion WhatsApp</div>
-<div class="input-box"><input id="number" type="tel" placeholder="2376XXXXXXXX"><button class="pair-btn" onclick="pair()"><i class="fas fa-link"></i> CONNECTER</button></div>
+<div class="input-box"><input id="number" type="tel" placeholder="2376XXXXXXXX"><button class="pair-btn" onclick="pair()"><i class="fab fa-whatsapp"></i> CONNECTER</button></div>
 <div id="codeBox" class="code-box"><span id="code" class="code" onclick="copyCode()">⏳</span><button class="copy" id="copyBtn" onclick="copyCode()"><i class="fas fa-copy"></i></button></div>
 <div id="status" style="margin-top:12px;color:#667085;font-size:10px">Vérification du serveur...</div>
 <div class="social-row">
@@ -76,24 +86,27 @@ body::after{content:"";position:fixed;width:400px;height:400px;right:-180px;bott
 <span style="margin-left:auto;color:#4f586b;font-size:9px">kčø4p_tech</span>
 </div>
 <div class="ad-box">
-<div style="display:flex;gap:10px;align-items:center"><div style="width:36px;height:36px;border-radius:10px;background:#22c55e22;display:flex;justify-content:center;align-items:center;color:#22c55e"><i class="fas fa-rocket"></i></div><div><b style="font-size:11px">Tu veux ton propre BOT ?</b><br><small style="font-size:9px;color:#6b7280">Green Edition • Support 24/7</small></div></div>
+<div style="display:flex;gap:10px;align-items:center"><div style="width:36px;height:36px;border-radius:10px;background:#22c55e22;display:flex;justify-content:center;align-items:center;color:#22c55e"><i class="fab fa-whatsapp"></i></div><div><b style="font-size:11px">Tu veux ton propre BOT ?</b><br><small style="font-size:9px;color:#6b7280">WhatsApp Edition • Support 24/7</small></div></div>
 <a class="ad-cta" href="https://wa.me/237687960259?text=Je%20veux%20D×S%20MULTI%20BOT%20VERT" target="_blank">Commander</a>
 </div>
 </section>
 <section class="card side-card">
+<div class="logo-wrap">
 <img class="logo" src="logo.jpg" onerror="this.src='https://tmpfiles.org/dl/wlw22rrYni5f/img-20260821-wa0054.jpg'">
-<div class="status"><span class="status-dot"></span><strong style="color:#22c55e;font-size:12px">SERVEUR OPÉRATIONNEL</strong><br><small style="color:#626b7e;font-size:10px">GREEN EDITION</small></div>
-<div class="stats"><div class="stat"><i class="fas fa-robot" style="color:#22c55e"></i><div style="font-size:22px;font-weight:bold" id="count">0</div><div style="font-size:9px;color:#687184">BOTS CONNECTÉS</div></div><div class="stat"><i class="fas fa-signal" style="color:#22c55e"></i><div style="font-size:22px;font-weight:bold">99%</div><div style="font-size:9px;color:#687184">DISPO</div></div></div>
+<div class="wa-badge"><i class="fab fa-whatsapp"></i></div>
+</div>
+<div class="status"><span class="status-dot"></span><strong style="color:#22c55e;font-size:12px">SERVEUR OPÉRATIONNEL</strong><br><small style="color:#626b7e;font-size:10px"><i class="fab fa-whatsapp"></i> WHATSAPP CONNECTED</small></div>
+<div class="stats"><div class="stat"><i class="fab fa-whatsapp" style="color:#22c55e"></i><div style="font-size:22px;font-weight:bold" id="count">0</div><div style="font-size:9px;color:#687184">BOTS CONNECTÉS</div></div><div class="stat"><i class="fas fa-signal" style="color:#22c55e"></i><div style="font-size:22px;font-weight:bold">99%</div><div style="font-size:9px;color:#687184">DISPO</div></div></div>
 </section>
 </div>
-<section class="card bots" id="bots"><div class="section-head"><h2><i class="fas fa-network-wired" style="color:#22c55e"></i> BOTS CONNECTÉS</h2><span id="counter" class="counter">0 ONLINE</span></div><div id="botsList"><div style="text-align:center;padding:20px;color:#4f586b;font-size:11px">Aucun bot connecté</div></div></section>
-<div class="footer">D×S MULTI BOT • DEV <b>kčø4p tech</b> • GREEN EDITION</div>
+<section class="card bots" id="bots"><div class="section-head"><h2><i class="fab fa-whatsapp" style="color:#22c55e"></i> BOTS CONNECTÉS</h2><span id="counter" class="counter">0 ONLINE</span></div><div id="botsList"><div style="text-align:center;padding:20px;color:#4f586b;font-size:11px">Aucun bot connecté</div></div></section>
+<div class="footer"><i class="fab fa-whatsapp" style="color:#22c55e"></i> D×S MULTI BOT • DEV <b>kčø4p tech</b> • WHATSAPP EDITION</div>
 </main>
 <script>
 let CURRENT_CODE="";
-async function loadStatus(){try{const r=await fetch('/api/status');const d=await r.json();const total=d.total||0;document.getElementById('count').innerText=total;document.getElementById('counter').innerText=total+' ONLINE';document.getElementById('status').innerHTML='🟢 '+total+' bot(s)';const list=document.getElementById('botsList');list.innerHTML='';if(d.bots&&d.bots.length){d.bots.forEach(n=>{const num=typeof n==='string'?n:n.number||n;const item=document.createElement('div');item.className='bot-item';item.innerHTML=`<span><span style="display:inline-block;width:7px;height:7px;background:#22c55e;border-radius:50%;margin-right:7px"></span>+${num}</span><span style="color:#22c55e;font-size:9px">ONLINE</span>`;list.appendChild(item)})}else list.innerHTML=`<div style="text-align:center;padding:20px;color:#4f586b;font-size:11px;">Aucun bot connecté</div>`}catch{document.getElementById('status').innerHTML='🔴 Serveur indisponible'}}
+async function loadStatus(){try{const r=await fetch('/api/status');const d=await r.json();const total=d.total||0;document.getElementById('count').innerText=total;document.getElementById('counter').innerText=total+' ONLINE';document.getElementById('status').innerHTML='🟢 '+total+' bot(s)';const list=document.getElementById('botsList');list.innerHTML='';if(d.bots&&d.bots.length){d.bots.forEach(n=>{const num=typeof n==='string'?n:n.number||n;const item=document.createElement('div');item.className='bot-item';item.innerHTML=`<span><span style="display:inline-block;width:7px;height:7px;background:#22c55e;border-radius:50%;margin-right:7px"></span>+${num}</span><span style="color:#22c55e;font-size:9px"><i class="fab fa-whatsapp"></i> ONLINE</span>`;list.appendChild(item)})}else list.innerHTML=`<div style="text-align:center;padding:20px;color:#4f586b;font-size:11px;">Aucun bot connecté</div>`}catch{document.getElementById('status').innerHTML='🔴 Serveur indisponible'}}
 async function pair(){const number=document.getElementById('number').value.trim();if(!number){alert('Numéro?');return}const box=document.getElementById('codeBox');const code=document.getElementById('code');box.style.display='flex';code.innerText='⏳';try{const res=await fetch('/api/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({number})});const data=await res.json();if(data.code){CURRENT_CODE=data.code;code.innerText=CURRENT_CODE;copyCode(true)}else code.innerText=data.error||'❌ ERROR'}catch{code.innerText='❌ ERROR'}}
-function copyCode(auto=false){const txt=CURRENT_CODE||document.getElementById('code').innerText;if(!txt||txt.includes('⏳')||txt.includes('❌'))return;const i=document.createElement('input');i.value=txt;document.body.appendChild(i);i.select();const ok=document.execCommand('copy');document.body.removeChild(i);if(navigator.clipboard)navigator.clipboard.writeText(txt);const btn=document.getElementById('copyBtn');btn.innerHTML='<i class="fas fa-check"></i> Copié';setTimeout(()=>btn.innerHTML='<i class="fas fa-copy"></i>',3000)}
+function copyCode(auto=false){const txt=CURRENT_CODE||document.getElementById('code').innerText;if(!txt||txt.includes('⏳')||txt.includes('❌'))return;const i=document.createElement('input');i.value=txt;document.body.appendChild(i);i.select();document.execCommand('copy');document.body.removeChild(i);if(navigator.clipboard)navigator.clipboard.writeText(txt);const btn=document.getElementById('copyBtn');btn.innerHTML='<i class="fas fa-check"></i> Copié';setTimeout(()=>btn.innerHTML='<i class="fas fa-copy"></i>',3000)}
 loadStatus();setInterval(loadStatus,3000);
 </script>
 </body>
