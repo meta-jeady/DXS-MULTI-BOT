@@ -3,561 +3,98 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>D×S BOT V14 PRO - Automation WhatsApp | KČØ4P tech</title>
-<meta name="description" content="Interface professionnelle de gestion et connexion de bots WhatsApp. Antilink auto, multi-bots, 99% uptime. Par KČØ4P tech +237 680370344">
-<meta name="theme-color" content="#7c3aed">
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<title>D×S MULTI BOT - KČØ4P tech</title>
+<meta name="theme-color" content="#22c55e">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,Arial,sans-serif}
-body{
-    min-height:100vh;
-    color:#fff;
-    background:#05060b;
-    overflow-x:hidden;
-}
-
-/* BACKGROUND */
-body::before{
-    content:"";
-    position:fixed;
-    width:420px;
-    height:420px;
-    top:-180px;
-    left:-150px;
-    background:#7c3aed;
-    filter:blur(150px);
-    opacity:.18;
-    border-radius:50%;
-    z-index:-1;
-}
-body::after{
-    content:"";
-    position:fixed;
-    width:400px;
-    height:400px;
-    right:-180px;
-    bottom:-160px;
-    background:#06b6d4;
-    filter:blur(150px);
-    opacity:.15;
-    border-radius:50%;
-    z-index:-1;
-}
-
-/* HEADER */
-.header{
-    width:100%;
-    height:70px;
-    padding:0 7%;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    border-bottom:1px solid #ffffff0d;
-    background:#080910cc;
-    backdrop-filter:blur(20px);
-    position:sticky;
-    top:0;
-    z-index:100;
-}
-.brand{
-    display:flex;
-    align-items:center;
-    gap:10px;
-    font-size:18px;
-    font-weight:800;
-}
-.brand-icon{
-    width:38px;
-    height:38px;
-    border-radius:12px;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    background:linear-gradient(135deg,#7c3aed,#06b6d4);
-    box-shadow:0 0 20px #7c3aed55;
-}
-.pro{
-    font-size:9px;
-    padding:4px 7px;
-    border-radius:6px;
-    background:#ffffff12;
-    color:#a78bfa;
-}
-.nav-links{
-    display:flex;
-    gap:24px;
-    align-items:center
-}
-.nav-links a{
-    color:#8992a7;
-    text-decoration:none;
-    font-size:13px;
-    font-weight:500;
-    transition:color 0.2s
-}
-.nav-links a:hover{color:#c4b5fd}
-@media(max-width:768px){
-    .nav-links{display:none}
-}
-
-/* MAIN */
-.container{
-    width:92%;
-    max-width:1050px;
-    margin:35px auto;
-}
-
-/* HERO */
-.hero{
-    display:grid;
-    grid-template-columns:1.2fr .8fr;
-    gap:20px;
-}
-@media(max-width:750px){
-    .hero{grid-template-columns:1fr;}
-}
-
-/* CARD */
-.card{
-    border:1px solid #ffffff12;
-    background:#0a0c14dd;
-    backdrop-filter:blur(20px);
-    border-radius:24px;
-    box-shadow:0 20px 70px #0008;
-}
-
-/* LEFT CARD */
-.main-card{padding:32px;}
-.badge{
-    display:inline-flex;
-    align-items:center;
-    gap:7px;
-    padding:7px 12px;
-    border-radius:20px;
-    background:#7c3aed18;
-    border:1px solid #8b5cf633;
-    color:#c4b5fd;
-    font-size:10px;
-    font-weight:bold;
-}
-.hero h1{
-    margin-top:20px;
-    font-size:38px;
-    line-height:1.1;
-}
-.gradient{
-    background:linear-gradient(90deg,#a78bfa,#22d3ee);
-    -webkit-background-clip:text;
-    -webkit-text-fill-color:transparent;
-}
-.description{
-    margin-top:14px;
-    color:#8992a7;
-    line-height:1.7;
-    font-size:13px;
-}
-
-/* DEV */
-.dev{
-    margin-top:25px;
-    padding:15px;
-    border-radius:15px;
-    background:#05060b;
-    border:1px solid #ffffff0d;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:10px;
-}
-.dev-left{
-    display:flex;
-    align-items:center;
-    gap:11px;
-}
-.dev-avatar{
-    width:40px;
-    height:40px;
-    border-radius:12px;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    background:linear-gradient(135deg,#7c3aed,#06b6d4);
-}
-.dev-name{font-size:12px;font-weight:bold;}
-.dev-number{margin-top:4px;color:#697386;font-size:10px;}
-.online{color:#22d3ee;font-size:10px;}
-
-/* PAIRING */
-.pair-title{
-    margin-top:28px;
-    margin-bottom:10px;
-    font-size:14px;
-    font-weight:bold;
-}
-.input-box{display:flex;gap:8px;}
-.input-box input{
-    flex:1;
-    min-width:0;
-    padding:15px;
-    border:1px solid #ffffff12;
-    border-radius:13px;
-    outline:none;
-    background:#05060b;
-    color:white;
-    text-align:center;
-}
-.input-box input:focus{
-    border-color:#8b5cf6;
-    box-shadow:0 0 20px #7c3aed22;
-}
-.pair-btn{
-    padding:0 20px;
-    border:0;
-    border-radius:13px;
-    cursor:pointer;
-    color:white;
-    font-weight:bold;
-    background:linear-gradient(135deg,#7c3aed,#06b6d4);
-    box-shadow:0 8px 25px #7c3aed33;
-    transition:transform 0.2s;
-}
-.pair-btn:hover{transform:translateY(-2px)}
-.pair-btn:active{transform:translateY(0)}
-@media(max-width:500px){
-    .input-box{flex-direction:column;}
-    .pair-btn{padding:15px;}
-}
-
-/* CODE */
-.code-box{
-    display:none;
-    margin-top:15px;
-    padding:15px;
-    border-radius:15px;
-    border:1px dashed #8b5cf655;
-    background:#05060b;
-    align-items:center;
-    justify-content:space-between;
-}
-.code{
-    font-size:22px;
-    font-weight:bold;
-    letter-spacing:5px;
-    color:#a78bfa;
-}
-.copy{
-    border:0;
-    padding:8px 12px;
-    border-radius:9px;
-    cursor:pointer;
-    color:white;
-    background:#ffffff12;
-    transition:background 0.2s
-}
-.copy:hover{background:#ffffff22}
-
-/* RIGHT */
-.side-card{padding:25px;}
-.side-title{
-    font-size:13px;
-    color:#a8b0c2;
-    margin-bottom:20px;
-}
-
-/* LOGO */
-.logo{
-    width:115px;
-    height:115px;
-    margin:5px auto 20px;
-    display:block;
-    border-radius:50%;
-    object-fit:cover;
-    border:3px solid #8b5cf6;
-    box-shadow:0 0 20px #7c3aed88,0 0 50px #06b6d433;
-}
-
-/* STATUS */
-.status{
-    text-align:center;
-    padding:18px;
-    border-radius:16px;
-    background:#05060b;
-    border:1px solid #ffffff0d;
-}
-.status-dot{
-    width:10px;
-    height:10px;
-    display:inline-block;
-    border-radius:50%;
-    background:#22d3ee;
-    box-shadow:0 0 12px #22d3ee;
-    margin-right:6px;
-    animation:pulse 2s infinite;
-}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
-.status strong{color:#22d3ee;font-size:12px;}
-.status small{display:block;margin-top:8px;color:#626b7e;font-size:10px;}
-
-/* STATS */
-.stats{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:10px;
-    margin-top:15px;
-}
-.stat{
-    padding:15px;
-    border-radius:14px;
-    background:#05060b;
-    border:1px solid #ffffff0d;
-}
-.stat i{color:#a78bfa;margin-bottom:8px;}
-.stat-number{font-size:22px;font-weight:bold;}
-.stat-label{margin-top:4px;color:#687184;font-size:9px;}
-
-/* BOTS */
-.bots{margin-top:20px;padding:25px;}
-.section-head{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    margin-bottom:15px;
-}
-.section-head h2{font-size:15px;}
-.counter{
-    padding:5px 10px;
-    border-radius:20px;
-    font-size:10px;
-    background:#7c3aed22;
-    color:#c4b5fd;
-}
-#botsList{display:grid;gap:8px;}
-.bot-item{
-    padding:13px;
-    border-radius:13px;
-    background:#05060b;
-    border:1px solid #ffffff0d;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-}
-.bot-number{font-size:12px;}
-.bot-status{color:#22d3ee;font-size:9px;}
-.dot{
-    display:inline-block;
-    width:7px;
-    height:7px;
-    margin-right:7px;
-    border-radius:50%;
-    background:#22d3ee;
-    box-shadow:0 0 9px #22d3ee;
-}
-
-/* FOOTER */
-.footer{
-    margin-top:25px;
-    text-align:center;
-    color:#4f586b;
-    font-size:10px;
-    padding-bottom:25px;
-}
-.footer b{color:#a78bfa;}
-.footer a{color:#a78bfa;text-decoration:none}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'JetBrains Mono', monospace}
+body{min-height:100vh;color:#fff;background:#050508;overflow-x:hidden}
+body::before{content:"";position:fixed;width:500px;height:500px;top:-180px;left:-150px;background:#22c55e;filter:blur(160px);opacity:.25;border-radius:50%;z-index:-1}
+body::after{content:"";position:fixed;width:400px;height:400px;right:-180px;bottom:-160px;background:#000;filter:blur(150px);opacity:.9;border-radius:50%;z-index:-1}
+.header{width:100%;height:70px;padding:0 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff14;background:#08080ccc;backdrop-filter:blur(20px);position:sticky;top:0;z-index:100}
+.brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800}
+.brand-icon{width:38px;height:38px;border-radius:12px;display:flex;justify-content:center;align-items:center;background:#000;box-shadow:0 0 25px #22c55e88;border:1px solid #22c55e55;overflow:hidden}
+.brand-icon img{width:100%;height:100%;object-fit:cover}
+.pro{font-size:9px;padding:4px 7px;border-radius:6px;background:#22c55e22;color:#4ade80;border:1px solid #22c55e33}
+.container{width:92%;max-width:1050px;margin:35px auto}
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:20px}
+@media(max-width:750px){.hero{grid-template-columns:1fr}}
+.card{border:1px solid #ffffff12;background:#0a0a0fdd;backdrop-filter:blur(20px);border-radius:24px;box-shadow:0 20px 70px #000c}
+.main-card{padding:32px}
+.badge{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:20px;background:#22c55e15;border:1px solid #22c55e44;color:#4ade80;font-size:10px;font-weight:bold}
+.hero h1{margin-top:20px;font-size:36px}
+.gradient{background:linear-gradient(90deg,#4ade80,#22c55e);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.description{margin-top:14px;color:#8992a7;line-height:1.7;font-size:13px}
+.dev{margin-top:25px;padding:15px;border-radius:15px;background:#000;border:1px solid #ffffff0d;display:flex;justify-content:space-between;align-items:center}
+.dev-left{display:flex;align-items:center;gap:11px}
+.dev-avatar{width:40px;height:40px;border-radius:12px;background:#000;border:1px solid #22c55e33;overflow:hidden}
+.dev-avatar img{width:100%;height:100%;object-fit:cover}
+.online{color:#22c55e;font-size:10px}
+.pair-title{margin-top:28px;margin-bottom:10px;font-size:14px;font-weight:bold}
+.input-box{display:flex;gap:8px}
+.input-box input{flex:1;padding:15px;border:1px solid #ffffff12;border-radius:13px;background:#000;color:white;text-align:center;outline:none}
+.input-box input:focus{border-color:#22c55e;box-shadow:0 0 20px #22c55e33}
+.pair-btn{padding:0 20px;border:0;border-radius:13px;cursor:pointer;color:#000;font-weight:800;background:linear-gradient(135deg,#4ade80,#22c55e);box-shadow:0 8px 25px #22c55e55}
+.code-box{display:none;margin-top:15px;padding:15px;border-radius:15px;border:1px dashed #22c55e66;background:#000;align-items:center;justify-content:space-between}
+.code{font-size:22px;font-weight:bold;letter-spacing:5px;color:#4ade80;cursor:pointer}
+.copy{border:0;padding:8px 12px;border-radius:9px;cursor:pointer;color:white;background:#22c55e22;border:1px solid #22c55e33}
+.side-card{padding:25px}.logo{width:115px;height:115px;margin:5px auto 20px;display:block;border-radius:50%;object-fit:cover;border:3px solid #22c55e;box-shadow:0 0 20px #22c55e99}
+.status{text-align:center;padding:18px;border-radius:16px;background:#000;border:1px solid #ffffff0d}
+.status-dot{width:10px;height:10px;display:inline-block;border-radius:50%;background:#22c55e;box-shadow:0 0 12px #22c55e;margin-right:6px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.bots{margin-top:20px;padding:25px}.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.counter{padding:5px 10px;border-radius:20px;font-size:10px;background:#22c55e22;color:#4ade80}
+#botsList{display:grid;gap:8px}.bot-item{padding:13px;border-radius:13px;background:#000;border:1px solid #ffffff0d;display:flex;justify-content:space-between}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}.stat{padding:15px;border-radius:14px;background:#000;border:1px solid #ffffff0d}
+.footer{margin-top:25px;text-align:center;color:#4f586b;font-size:10px;padding-bottom:25px}.footer b{color:#22c55e}
+.social-row{margin-top:20px;padding-top:18px;border-top:1px solid #ffffff0d;display:flex;gap:10px;align-items:center}
+.social-btn{width:40px;height:40px;border-radius:12px;display:flex;justify-content:center;align-items:center;text-decoration:none}
+.ad-box{margin-top:18px;padding:14px;border-radius:16px;background:#000;border:1px dashed #22c55e55;display:flex;justify-content:space-between;align-items:center}
+.ad-cta{padding:9px 14px;border-radius:10px;background:#22c55e;color:#000;text-decoration:none;font-size:10px;font-weight:800}
 </style>
 </head>
-
 <body>
 <header class="header">
-    <div class="brand">
-        <div class="brand-icon"><i class="fas fa-robot"></i></div>
-        D×S BOT
-        <span class="pro">V14 PRO</span>
-    </div>
-    <nav class="nav-links">
-        <a href="#features">Fonctionnalités</a>
-        <a href="#bots">Status</a>
-        <a href="#contact">Contact</a>
-    </nav>
+<div class="brand"><div class="brand-icon"><img src="logo.jpg" onerror="this.src='https://tmpfiles.org/dl/wlw22rrYni5f/img-20260821-wa0054.jpg'"></div>D×S MULTI BOT<span class="pro">PRO</span></div>
 </header>
-
 <main class="container">
 <div class="hero">
-<!-- MAIN -->
 <section class="card main-card">
-    <span class="badge">
-        <i class="fas fa-bolt"></i>
-        PREMIUM CONTROL PANEL
-    </span>
-    <h1>
-        D×S BOT
-        <span class="gradient">V14</span>
-    </h1>
-    <p class="description">
-        Interface professionnelle de gestion et de connexion de vos bots WhatsApp. 
-        Antilink automatique, sécurité maximale, disponibilité 99%.
-    </p>
-
-    <!-- DEV -->
-    <div class="dev">
-        <div class="dev-left">
-            <div class="dev-avatar"><i class="fas fa-code"></i></div>
-            <div>
-                <div class="dev-name">KČØ4P tech</div>
-                <div class="dev-number">t.me/metajeady</div>
-            </div>
-        </div>
-        <div class="online">● ONLINE</div>
-    </div>
-
-    <!-- PAIRING -->
-    <div class="pair-title">
-        <i class="fab fa-whatsapp" style="color:#22d3ee"></i>
-        Connexion WhatsApp
-    </div>
-    <div class="input-box">
-        <input id="number" type="tel" placeholder="2376XXXXXXXX" aria-label="Numéro WhatsApp">
-        <button class="pair-btn" onclick="pair()" aria-label="Connecter le bot">
-            <i class="fas fa-link"></i>
-            CONNECTER
-        </button>
-    </div>
-
-    <!-- CODE -->
-    <div id="codeBox" class="code-box">
-        <span id="code" class="code">⏳</span>
-        <button class="copy" onclick="copyCode()" aria-label="Copier le code">
-            <i class="fas fa-copy"></i>
-        </button>
-    </div>
-    <div id="status" style="margin-top:12px;color:#667085;font-size:10px;">
-        Vérification du serveur...
-    </div>
+<span class="badge"><i class="fas fa-bolt"></i> D×S MULTI BOT • kčø4p tech</span>
+<h1>D×S MULTI BOT <span class="gradient">PRO</span></h1>
+<p class="description">Interface pro multi-bots WhatsApp. Antilink auto, 99% uptime. Vert néon édition.</p>
+<div class="dev"><div class="dev-left"><div class="dev-avatar"><img src="logo.jpg" onerror="this.src='https://tmpfiles.org/dl/wlw22rrYni5f/img-20260821-wa0054.jpg'"></div><div><div style="font-size:12px;font-weight:bold">kčø4p tech</div><div style="margin-top:4px;color:#697386;font-size:10px">D×S MULTI BOT Owner</div></div></div><div class="online">● ONLINE</div></div>
+<div class="pair-title"><i class="fab fa-whatsapp" style="color:#22c55e"></i> Connexion WhatsApp</div>
+<div class="input-box"><input id="number" type="tel" placeholder="2376XXXXXXXX"><button class="pair-btn" onclick="pair()"><i class="fas fa-link"></i> CONNECTER</button></div>
+<div id="codeBox" class="code-box"><span id="code" class="code" onclick="copyCode()">⏳</span><button class="copy" id="copyBtn" onclick="copyCode()"><i class="fas fa-copy"></i></button></div>
+<div id="status" style="margin-top:12px;color:#667085;font-size:10px">Vérification du serveur...</div>
+<div class="social-row">
+<a href="https://wa.me/237687960259" class="social-btn" style="background:#22c55e18;border:1px solid #22c55e33;color:#22c55e"><i class="fab fa-whatsapp"></i></a>
+<a href="https://github.com/kc04p" class="social-btn" style="background:#ffffff0d;border:1px solid #ffffff12;color:#fff"><i class="fab fa-github"></i></a>
+<a href="https://whatsapp.com/channel/0029VbE0WHTKWEKo9iyxl43e" class="social-btn" style="background:#22c55e18;border:1px solid #22c55e33;color:#22c55e"><i class="fas fa-bullhorn"></i></a>
+<span style="margin-left:auto;color:#4f586b;font-size:9px">kčø4p_tech</span>
+</div>
+<div class="ad-box">
+<div style="display:flex;gap:10px;align-items:center"><div style="width:36px;height:36px;border-radius:10px;background:#22c55e22;display:flex;justify-content:center;align-items:center;color:#22c55e"><i class="fas fa-rocket"></i></div><div><b style="font-size:11px">Tu veux ton propre BOT ?</b><br><small style="font-size:9px;color:#6b7280">Green Edition • Support 24/7</small></div></div>
+<a class="ad-cta" href="https://wa.me/237687960259?text=Je%20veux%20D×S%20MULTI%20BOT%20VERT" target="_blank">Commander</a>
+</div>
 </section>
-
-<!-- SIDE -->
-<section class="card side-card" id="features">
-    <div class="side-title">
-        <i class="fas fa-server"></i>
-        SERVER STATUS
-    </div>
-    <img class="logo" src="https://tmpfiles.org/dl/wlw22rrYni5f/img-20260821-wa0054.jpg" alt="D×S BOT Logo">
-    <div class="status">
-        <span class="status-dot"></span>
-        <strong>SERVEUR OPÉRATIONNEL</strong>
-        <small>D×S BOT V14 PRO</small>
-    </div>
-    <div class="stats">
-        <div class="stat">
-            <i class="fas fa-robot"></i>
-            <div class="stat-number" id="count">0</div>
-            <div class="stat-label">BOTS CONNECTÉS</div>
-        </div>
-        <div class="stat">
-            <i class="fas fa-signal"></i>
-            <div class="stat-number">99%</div>
-            <div class="stat-label">DISPONIBILITÉ</div>
-        </div>
-    </div>
+<section class="card side-card">
+<img class="logo" src="logo.jpg" onerror="this.src='https://tmpfiles.org/dl/wlw22rrYni5f/img-20260821-wa0054.jpg'">
+<div class="status"><span class="status-dot"></span><strong style="color:#22c55e;font-size:12px">SERVEUR OPÉRATIONNEL</strong><br><small style="color:#626b7e;font-size:10px">GREEN EDITION</small></div>
+<div class="stats"><div class="stat"><i class="fas fa-robot" style="color:#22c55e"></i><div style="font-size:22px;font-weight:bold" id="count">0</div><div style="font-size:9px;color:#687184">BOTS CONNECTÉS</div></div><div class="stat"><i class="fas fa-signal" style="color:#22c55e"></i><div style="font-size:22px;font-weight:bold">99%</div><div style="font-size:9px;color:#687184">DISPO</div></div></div>
 </section>
 </div>
-
-<!-- BOTS -->
-<section class="card bots" id="bots">
-    <div class="section-head">
-        <h2>
-            <i class="fas fa-network-wired" style="color:#a78bfa"></i>
-            BOTS CONNECTÉS
-        </h2>
-        <span id="counter" class="counter">0 ONLINE</span>
-    </div>
-    <div id="botsList">
-        <div style="text-align:center;padding:20px;color:#4f586b;font-size:11px;">
-            Aucun bot connecté
-        </div>
-    </div>
-</section>
-
-<div class="footer" id="contact">
-    D×S BOT V14 PRO •
-    DEV <b>KČØ4P tech</b> •
-    <a href="https://t.me/metajeady">t.me/metajeady</a>
-</div>
+<section class="card bots" id="bots"><div class="section-head"><h2><i class="fas fa-network-wired" style="color:#22c55e"></i> BOTS CONNECTÉS</h2><span id="counter" class="counter">0 ONLINE</span></div><div id="botsList"><div style="text-align:center;padding:20px;color:#4f586b;font-size:11px">Aucun bot connecté</div></div></section>
+<div class="footer">D×S MULTI BOT • DEV <b>kčø4p tech</b> • GREEN EDITION</div>
 </main>
-
 <script>
-async function loadStatus(){
-    try{
-        const response = await fetch('/api/status');
-        const data = await response.json();
-        const total = data.total || 0;
-        document.getElementById('count').innerText = total;
-        document.getElementById('counter').innerText = total + ' ONLINE';
-        document.getElementById('status').innerHTML = '🟢 ' + total + ' bot(s) connecté(s)';
-        const list = document.getElementById('botsList');
-        list.innerHTML = '';
-        if(data.bots && data.bots.length){
-            data.bots.forEach(number => {
-                const item = document.createElement('div');
-                item.className = 'bot-item';
-                item.innerHTML = `
-                    <span class="bot-number">
-                        <span class="dot"></span>
-                        +${number}
-                    </span>
-                    <span class="bot-status">ONLINE</span>
-                `;
-                list.appendChild(item);
-            });
-        }else{
-            list.innerHTML = `<div style="text-align:center;padding:20px;color:#4f586b;font-size:11px;">Aucun bot connecté</div>`;
-        }
-    }catch(error){
-        document.getElementById('status').innerHTML = '🔴 Serveur indisponible';
-    }
-}
-
-async function pair(){
-    const input = document.getElementById('number');
-    const number = input.value.trim();
-    if(!number){
-        alert('Entrez votre numéro WhatsApp.');
-        input.focus();
-        return;
-    }
-    const box = document.getElementById('codeBox');
-    const code = document.getElementById('code');
-    box.style.display = 'flex';
-    code.innerText = '⏳';
-    try{
-        const response = await fetch('/api/pair',{
-            method:'POST',
-            headers:{'Content-Type':'application/json'},
-            body:JSON.stringify({number:number})
-        });
-        const data = await response.json();
-        code.innerText = data.code || data.error || '❌ ERROR';
-    }catch(error){
-        code.innerText = '❌ ERROR';
-    }
-}
-
-function copyCode(){
-    const code = document.getElementById('code').innerText;
-    if(!code || code.includes('⏳') || code.includes('❌')){
-        return;
-    }
-    navigator.clipboard.writeText(code);
-}
-
-loadStatus();
-setInterval(loadStatus,3000);
+let CURRENT_CODE="";
+async function loadStatus(){try{const r=await fetch('/api/status');const d=await r.json();const total=d.total||0;document.getElementById('count').innerText=total;document.getElementById('counter').innerText=total+' ONLINE';document.getElementById('status').innerHTML='🟢 '+total+' bot(s)';const list=document.getElementById('botsList');list.innerHTML='';if(d.bots&&d.bots.length){d.bots.forEach(n=>{const num=typeof n==='string'?n:n.number||n;const item=document.createElement('div');item.className='bot-item';item.innerHTML=`<span><span style="display:inline-block;width:7px;height:7px;background:#22c55e;border-radius:50%;margin-right:7px"></span>+${num}</span><span style="color:#22c55e;font-size:9px">ONLINE</span>`;list.appendChild(item)})}else list.innerHTML=`<div style="text-align:center;padding:20px;color:#4f586b;font-size:11px;">Aucun bot connecté</div>`}catch{document.getElementById('status').innerHTML='🔴 Serveur indisponible'}}
+async function pair(){const number=document.getElementById('number').value.trim();if(!number){alert('Numéro?');return}const box=document.getElementById('codeBox');const code=document.getElementById('code');box.style.display='flex';code.innerText='⏳';try{const res=await fetch('/api/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({number})});const data=await res.json();if(data.code){CURRENT_CODE=data.code;code.innerText=CURRENT_CODE;copyCode(true)}else code.innerText=data.error||'❌ ERROR'}catch{code.innerText='❌ ERROR'}}
+function copyCode(auto=false){const txt=CURRENT_CODE||document.getElementById('code').innerText;if(!txt||txt.includes('⏳')||txt.includes('❌'))return;const i=document.createElement('input');i.value=txt;document.body.appendChild(i);i.select();const ok=document.execCommand('copy');document.body.removeChild(i);if(navigator.clipboard)navigator.clipboard.writeText(txt);const btn=document.getElementById('copyBtn');btn.innerHTML='<i class="fas fa-check"></i> Copié';setTimeout(()=>btn.innerHTML='<i class="fas fa-copy"></i>',3000)}
+loadStatus();setInterval(loadStatus,3000);
 </script>
-
 </body>
-  </html>
+    </html>
