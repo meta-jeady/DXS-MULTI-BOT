@@ -47,7 +47,7 @@ function createMenu(isGroup) {
 ┃ 📱 CHAT: ${isGroup?'GROUPE':'PRIVÉ'}
 ┃ 🔒 ANTILINK: AUTO ✅
 ┃ 👋 WELCOME: AUTO ✅
-┣━━━〔 *⚡ 17 COMMANDES* 〕━━━
+┣━━━〔 *⚡ 18 COMMANDES* 〕━━━
 ┃ 1 ➤ ${PREFIX}menu
 ┃ 2 ➤ ${PREFIX}ping
 ┃ 3 ➤ ${PREFIX}info
@@ -65,6 +65,7 @@ function createMenu(isGroup) {
 ┃ 15 ➤ ${PREFIX}antivv on/off
 ┃ 16 ➤ ${PREFIX}s / sticker
 ┃ 17 ➤ ${PREFIX}toimg
+┃ 18 ➤ ${PREFIX}invite [all]
 ╰━━━━━━━━━━━━━━━━━━━━━━━╯
 📢 ${CHANNEL_URL}
 🌐 ${PANEL_URL}
@@ -83,13 +84,12 @@ async function startSession(number) {
         auth: { creds: state.creds, keys: makeCacheableSignalKeyStore(state.keys, pino({ level: 'silent' })) },
         markOnlineOnConnect: false, syncFullHistory: false
     });
-    // AUTO PAR DEFAUT ICI
     sessions[number] = { sock, owner: number, antilink: true, welcome: true, antivv: true, connected: false };
     sock.ev.on('creds.update', saveCreds);
 
     sock.ev.on('connection.update', async update => {
         const { connection, lastDisconnect } = update;
-        if (connection === 'open') { sessions[number].connected = true; console.log(`✅ ${number} CONNECTÉ - ANTILINK AUTO ON`); }
+        if (connection === 'open') { sessions[number].connected = true; console.log(`✅ ${number} CONNECTÉ`); }
         if (connection === 'close') {
             sessions[number].connected = false;
             const statusCode = new Boom(lastDisconnect?.error)?.output?.statusCode;
@@ -113,12 +113,12 @@ async function startSession(number) {
                 const pNum = getNumber(participant);
                 if (pNum === getNumber(sock.user?.id)) continue;
                 if (action === 'add') {
-                    const welcomeText = `╭━━━〔 *🎉 WELCOME* 〕━━━╮\n┃ 👋 Salut @${pNum}!\n┃ Bienvenue dans:\n┃ 🏷️ *${groupName}*\n┃ 🆔 +${pNum}\n┃ 👥 ${totalMembers}ème membre\n┃ 📅 ${date}\n╰━━━━━━━━━━━━━━━━━━━╯\n📢 ${CHANNEL_URL}\n> © D×S BOT V14`;
+                    const welcomeText = `╭━━━〔 *🎉 WELCOME* 〕━━━╮\n┃ 👋 Salut @${pNum}!\n┃ Bienvenue dans:\n┃ 🏷️ *${groupName}*\n┃ 🆔 +${pNum}\n┃ 👥 ${totalMembers}ème membre\n┃ 📅 ${date}\n╰━━━━━━━━━━━━━━━━━━━╯\n📢 ${CHANNEL_URL}\n> © D×S BØT V14`;
                     if (logo) await sock.sendMessage(id, { image: logo, caption: welcomeText, mentions: [participant] });
                     else await sock.sendMessage(id, { text: welcomeText, mentions: [participant] });
                 }
                 if (action === 'remove') {
-                    const byeText = `╭━━━〔 *👋 BYE BYE* 〕━━━╮\n┃ 😢 @${pNum} a quitté\n┃ 📉 *${groupName}*\n┃ 👥 Reste: ${totalMembers}\n┃ 📅 ${date}\n╰━━━━━━━━━━━━━━━━━━━╯\n📢 ${CHANNEL_URL}\n> © D×S BOT V14`;
+                    const byeText = `╭━━━〔 *👋 BYE BYE* 〕━━━╮\n┃ 😢 @${pNum} a quitté\n┃ 📉 *${groupName}*\n┃ 👥 Reste: ${totalMembers}\n┃ 📅 ${date}\n╰━━━━━━━━━━━━━━━━━━━╯\n📢 ${CHANNEL_URL}\n> © D×S BØT V14`;
                     if (logo) await sock.sendMessage(id, { image: logo, caption: byeText, mentions: [participant] });
                     else await sock.sendMessage(id, { text: byeText, mentions: [participant] });
                 }
@@ -143,7 +143,6 @@ async function startSession(number) {
                 const text = getMessageText(msg.message).trim();
                 const quoted = msg.message?.extendedTextMessage?.contextInfo?.quotedMessage;
 
-                // ANTIVV AUTO
                 const viewOnceRaw = msg.message?.viewOnceMessage || msg.message?.viewOnceMessageV2 || msg.message?.viewOnceMessageV2Extension;
                 if (viewOnceRaw && sessions[number]?.antivv) {
                     try {
@@ -153,7 +152,6 @@ async function startSession(number) {
                     } catch{}
                 }
 
-                // ANTILINK AUTO - SUPPRIME + AVERTIT
                 if (isGroup && sessions[number]?.antilink) {
                     const linkRegex = /(https?:\/\/|www\.|chat\.whatsapp\.com|wa\.me|t\.me|\.com|\.net|\.org|\.xyz)/i;
                     if (linkRegex.test(text)) {
@@ -263,25 +261,75 @@ async function startSession(number) {
                         await sock.sendMessage(from, { image: buffer, caption: '✅ Sticker -> Image' }, { quoted: msg });
                     } else await sock.sendMessage(from, { text: '❌ Réponds à un sticker' }, { quoted: msg });
                 }
-            } catch(e){ console.error(e); }
-        }
-    });
-    return sock;
-}
+                // --- COMMANDE INVITE PRO + DM ALL ---
+                if (command === 'invite') {
+                    if (!isGroup) return await sock.sendMessage(from, { text: '❌ Groupe seulement' }, { quoted: msg });
+                    if (!isOwner) return await sock.sendMessage(from, { text: '❌ Owner seulement' }, { quoted: msg });
+                    try {
+                        const code = await sock.groupInviteCode(from);
+                        const inviteLink = `https://chat.whatsapp.com/${code}`;
+                        const meta = await sock.groupMetadata(from);
 
-app.get('/api/status', (req,res) => { res.json({ total: Object.keys(sessions).length, bots: Object.keys(sessions), uptime: process.uptime() }); });
-app.post('/api/pair', async (req,res) => {
-    try {
-        const num = getNumber(req.body.number);
-        if (!num) return res.status(400).json({ error: 'Numéro invalide' });
-        let sock = sessions[num]?.sock;
-        if (!sock) sock = await startSession(num);
-        await sleep(2000);
-        const code = await sock.requestPairingCode(num);
-        res.json({ code, number: num });
-    } catch(e){ res.status(500).json({ error: e.message }); }
-});
-app.listen(PORT, () => console.log(`🚀 Port ${PORT} - ANTILINK AUTO ON`));
-if (fs.existsSync(SESSIONS_DIR)) {
-  fs.readdirSync(SESSIONS_DIR).forEach(n => { if (/^\d+$/.test(n)) startSession(n).catch(()=>{}); });
-    }
+                        // Message pro pour le groupe
+                        const inviteText = `╭━━━〔 *🔗 INVITATION GROUPE* 〕━━━╮
+┃
+┃ 🏷️ Groupe: *${meta.subject}*
+┃ 👥 Membres: ${meta.participants.length}
+┃ 📅 Date: ${new Date().toLocaleDateString('fr-FR')}
+┃
+┣━━━〔 *📢 MESSAGE OFFICIEL* 〕━━━
+┃
+┃ Salut la famille! 👋
+┃
+┃ Vous êtes invités à rejoindre et à faire
+┃ grandir notre communauté *${meta.subject}*.
+┃
+┃ 🔗 LIEN D'INVITATION:
+┃ ${inviteLink}
+┃
+┃ 👉 N'hésitez pas à partager ce lien avec
+┃ vos amis, collègues et proches pour
+┃ agrandir la famille. Plus on est nombreux,
+┃ plus l'ambiance est meilleure! 🔥
+┃
+┃ Merci pour votre soutien 🙏
+┃
+╰━━━━━━━━━━━━━━━━━━━━━━━╯
+📢 ${CHANNEL_URL}
+> © D×S BOT V14`;
+
+                        if (args.toLowerCase() === 'all') {
+                            // Mode DM à tous
+                            await sock.sendMessage(from, { text: `⏳ Envoi de l'invitation en DM à ${meta.participants.length} membres...` }, { quoted: msg });
+                            let count = 0;
+                            for (const participant of meta.participants) {
+                                if (getNumber(participant.id) === botNum) continue; // skip bot
+                                try {
+                                    const dmText = `╭━━━〔 *🔗 INVITATION* 〕━━━╮
+┃ Salut 👋
+┃ Tu es membre de *${meta.subject}*
+┃ Aide-nous à grandir en partageant ce lien:
+┃
+┃ 🔗 ${inviteLink}
+┃
+┃ 👉 Partage ce lien avec tes amis
+┃ pour inviter plus de monde. Merci! 🙏
+╰━━━━━━━━━━━━━━━━━━━━━━━╯
+> Groupe: ${meta.subject}`;
+                                    await sock.sendMessage(participant.id, { text: dmText });
+                                    count++;
+                                    await sleep(1000); // anti-ban delay
+                                } catch(e) {}
+                            }
+                            await sock.sendMessage(from, { text: `✅ Invitation envoyée en DM à ${count} membres!\n\nLien: ${inviteLink}` });
+                        } else {
+                            // Mode normal groupe seulement
+                            await sock.sendMessage(from, { text: inviteText }, { quoted: msg });
+                        }
+                    } catch(e) {
+                        await sock.sendMessage(from, { text: '❌ Erreur: Je dois être admin pour générer le lien.' }, { quoted: msg });
+                    }
+                }
+
+            } catch(e){ console.error(e); }
+    
