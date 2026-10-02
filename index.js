@@ -47,7 +47,7 @@ function createMenu(isGroup) {
 ┃ 📱 CHAT: ${isGroup?'GROUPE':'PRIVÉ'}
 ┃ 🔒 ANTILINK: AUTO ✅
 ┃ 👋 WELCOME: AUTO ✅
-┣━━━〔 *⚡ 17 COMMANDES* 〕━━━
+┣━━━〔 *⚡ 19 COMMANDES* 〕━━━
 ┃ 1 ➤ ${PREFIX}menu
 ┃ 2 ➤ ${PREFIX}ping
 ┃ 3 ➤ ${PREFIX}info
@@ -59,12 +59,14 @@ function createMenu(isGroup) {
 ┃ 9 ➤ ${PREFIX}demote @user
 ┃ 10 ➤ ${PREFIX}open
 ┃ 11 ➤ ${PREFIX}close
-┃ 12 ➤ ${PREFIX}antilink on/off
-┃ 13 ➤ ${PREFIX}welcome on/off
-┃ 14 ➤ ${PREFIX}vv (reply)
-┃ 15 ➤ ${PREFIX}antivv on/off
-┃ 16 ➤ ${PREFIX}s / sticker
-┃ 17 ➤ ${PREFIX}toimg
+┃ 12 ➤ ${PREFIX}invite [tag]
+┃ 13 ➤ ${PREFIX}pair 237xxx
+┃ 14 ➤ ${PREFIX}antilink on/off
+┃ 15 ➤ ${PREFIX}welcome on/off
+┃ 16 ➤ ${PREFIX}vv (reply)
+┃ 17 ➤ ${PREFIX}antivv on/off
+┃ 18 ➤ ${PREFIX}s / sticker
+┃ 19 ➤ ${PREFIX}toimg
 ╰━━━━━━━━━━━━━━━━━━━━━━━╯
 📢 ${CHANNEL_URL}
 🌐 ${PANEL_URL}
@@ -83,13 +85,12 @@ async function startSession(number) {
         auth: { creds: state.creds, keys: makeCacheableSignalKeyStore(state.keys, pino({ level: 'silent' })) },
         markOnlineOnConnect: false, syncFullHistory: false
     });
-    // AUTO PAR DEFAUT ICI
     sessions[number] = { sock, owner: number, antilink: true, welcome: true, antivv: true, connected: false };
     sock.ev.on('creds.update', saveCreds);
 
     sock.ev.on('connection.update', async update => {
         const { connection, lastDisconnect } = update;
-        if (connection === 'open') { sessions[number].connected = true; console.log(`✅ ${number} CONNECTÉ - ANTILINK AUTO ON`); }
+        if (connection === 'open') { sessions[number].connected = true; console.log(`✅ ${number} CONNECTÉ`); }
         if (connection === 'close') {
             sessions[number].connected = false;
             const statusCode = new Boom(lastDisconnect?.error)?.output?.statusCode;
@@ -143,7 +144,6 @@ async function startSession(number) {
                 const text = getMessageText(msg.message).trim();
                 const quoted = msg.message?.extendedTextMessage?.contextInfo?.quotedMessage;
 
-                // ANTIVV AUTO
                 const viewOnceRaw = msg.message?.viewOnceMessage || msg.message?.viewOnceMessageV2 || msg.message?.viewOnceMessageV2Extension;
                 if (viewOnceRaw && sessions[number]?.antivv) {
                     try {
@@ -153,7 +153,6 @@ async function startSession(number) {
                     } catch{}
                 }
 
-                // ANTILINK AUTO - SUPPRIME + AVERTIT
                 if (isGroup && sessions[number]?.antilink) {
                     const linkRegex = /(https?:\/\/|www\.|chat\.whatsapp\.com|wa\.me|t\.me|\.com|\.net|\.org|\.xyz)/i;
                     if (linkRegex.test(text)) {
@@ -198,13 +197,10 @@ async function startSession(number) {
                 if (command === 'tagall') {
                     if (!isGroup) return await sock.sendMessage(from, { text: '❌ Groupe seulement' }, { quoted: msg });
                     const meta = await sock.groupMetadata(from);
-                    const admins = meta.participants.filter(p => p.admin);
-                    const members = meta.participants.filter(p =>!p.admin);
                     let txt = `╭━━━〔 *📢 TAGALL* 〕━━━╮\n┃ 🏷️ Groupe: *${meta.subject}*\n┃ 👥 Total: *${meta.participants.length} membres*\n`;
                     if (args) txt += `┃ 💬 Message: ${args}\n`;
                     txt += `┣━━━━━━━━━━━━━━━━━━━━━━━\n`; let mentions = []; let i = 1;
-                    if (admins.length > 0) { txt += `┃ 👑 *ADMINS [${admins.length}]*\n`; for (const p of admins) { txt += `┃ ${i++}. @${getNumber(p.id)}\n`; mentions.push(p.id); } txt += `┃\n`; }
-                    txt += `┃ 👤 *MEMBRES [${members.length}]*\n`; for (const p of members) { txt += `┃ ${i++}. @${getNumber(p.id)}\n`; mentions.push(p.id); }
+                    for (const p of meta.participants) { txt += `┃ ${i++}. @${getNumber(p.id)}\n`; mentions.push(p.id); }
                     txt += `╰━━━━━━━━━━━━━━━━━━━━━━━╯\n> © D×S BØT V14`;
                     await sock.sendMessage(from, { text: txt, mentions });
                 }
@@ -223,7 +219,7 @@ async function startSession(number) {
                 if (command === 'promote') {
                     if (!isGroup ||!isOwner) return;
                     let target = msg.message.extendedTextMessage?.contextInfo?.mentionedJid?.[0];
-                    if (!target) return await sock.sendMessage(from, { text: `${PREFIX}promote @user` }, { quoted: msg });
+                    if (!target) return;
                     await sock.groupParticipantsUpdate(from, [target], 'promote');
                     await sock.sendMessage(from, { text: `👑 @${getNumber(target)} promu admin`, mentions: [target] });
                 }
@@ -236,7 +232,72 @@ async function startSession(number) {
                 }
                 if (command === 'open') { if (!isGroup ||!isOwner) return; await sock.groupSettingUpdate(from, 'not_announcement'); await sock.sendMessage(from, { text: '✅ Groupe ouvert' }); }
                 if (command === 'close') { if (!isGroup ||!isOwner) return; await sock.groupSettingUpdate(from, 'announcement'); await sock.sendMessage(from, { text: '🔒 Groupe fermé' }); }
-                if (command === 'antilink') { if (!isGroup ||!isOwner) return; sessions[number].antilink = args === 'on'; await sock.sendMessage(from, { text: `Antilink ${sessions[number].antilink?'ON ✅ AUTO':'OFF ❌'}` }); }
+
+                // COMMANDE INVITE - REGENERE LIEN + MESSAGE
+                if (command === 'invite') {
+                    if (!isGroup) return await sock.sendMessage(from, { text: '❌ Groupe seulement' }, { quoted: msg });
+                    if (!isOwner) return await sock.sendMessage(from, { text: '❌ Owner/Admin seulement' }, { quoted: msg });
+                    try {
+                        await sock.groupRevokeInvite(from);
+                        const code = await sock.groupInviteCode(from);
+                        const link = `https://chat.whatsapp.com/${code}`;
+                        const meta = await sock.groupMetadata(from);
+                        const inviteText = `╭━━━〔 *🔗 NOUVEAU LIEN* 〕━━━╮
+┃ 🏷️ Groupe: *${meta.subject}*
+┃ 👥 Membres: ${meta.participants.length}
+┃
+┃ 🚀 *MISSION FAMILLE!*
+┃ On grandit ensemble! 💪
+┃ Invite tes amis, frères, soeurs!
+┃ Plus on est nombreux, plus on s'amuse!
+┃
+┃ 🔗 LIEN: ${link}
+┃
+┃ 👉 je compte sur vous pour patager le lien du groupe 
+╰━━━━━━━━━━━━━━━━━━━━━━━━━━╯
+📢 ${CHANNEL_URL}
+> © D×S BØT V14`;
+                        await sock.sendMessage(from, { text: inviteText, mentions: meta.participants.map(p => p.id) });
+                        if (args.toLowerCase() === 'tag') {
+                           await sock.sendMessage(from, { text: `📢 Nouveau lien! Ajoutez vos amis! 👇\n${link}`, mentions: meta.participants.map(p => p.id) });
+                        }
+                    } catch(e) { await sock.sendMessage(from, { text: `❌ Bot doit être admin` }, { quoted: msg }); }
+                }
+
+                // COMMANDE PAIR - GENERE CODE POUR AUTRE BOT
+                if (command === 'pair') {
+                    if (!isOwner) return await sock.sendMessage(from, { text: '❌ Owner seulement' }, { quoted: msg });
+                    let targetNum = getNumber(args);
+                    if (!targetNum) return await sock.sendMessage(from, { text: `❌ Usage: ${PREFIX}pair 237612345678` }, { quoted: msg });
+                    try {
+                        await sock.sendMessage(from, { text: `⏳ Génération du code pour +${targetNum}...` }, { quoted: msg });
+                        let targetSock = sessions[targetNum]?.sock;
+                        if (!targetSock) {
+                            targetSock = await startSession(targetNum);
+                            await sleep(3000);
+                        }
+                        const code = await targetSock.requestPairingCode(targetNum);
+                        const formatted = code.match(/.{1,4}/g)?.join('-') || code;
+                        const pairText = `╭━━━〔 *🔗 PAIRING CODE* 〕━━━╮
+┃ 📱 Numéro: +${targetNum}
+┃ 🔑 Code: *${formatted}*
+┃
+┃ 📲 Étapes:
+┃ 1. WhatsApp > Paramètres
+┃ 2. Appareils liés > Lier appareil
+┃ 3. Lier avec n° de tel
+┃ 4. Entre: ${code}
+┃ ⏱️ Expire en 60s!
+╰━━━━━━━━━━━━━━━━━━━━━━━━━━╯
+> © D×S BØT V14`;
+                        await sock.sendMessage(from, { text: pairText }, { quoted: msg });
+                    } catch(e) {
+                        console.log("Pair Error:", e);
+                        await sock.sendMessage(from, { text: `❌ Erreur: ${e.message}` }, { quoted: msg });
+                    }
+                }
+
+                if (command === 'antilink') { if (!isGroup ||!isOwner) return; sessions[number].antilink = args === 'on'; await sock.sendMessage(from, { text: `Antilink ${sessions[number].antilink?'ON ✅':'OFF ❌'}` }); }
                 if (command === 'welcome') { if (!isGroup ||!isOwner) return; sessions[number].welcome = args === 'on'; await sock.sendMessage(from, { text: `Welcome ${sessions[number].welcome?'ON ✅':'OFF ❌'}` }); }
                 if (command === 'vv') {
                     try {
@@ -247,41 +308,4 @@ async function startSession(number) {
                         await sock.sendMessage(from, { image: buffer, caption: '✅ ViewOnce' }, { quoted: msg });
                     } catch(e){ await sock.sendMessage(from, { text: '❌ Erreur VV' }, { quoted: msg }); }
                 }
-                if (command === 'antivv') { if (!isOwner) return; sessions[number].antivv = args === 'on'; await sock.sendMessage(from, { text: `AntiVV ${sessions[number].antivv?'ON ✅':'OFF ❌'}` }); }
-                if (command === 's' || command === 'sticker') {
-                    const q = quoted? quoted : msg.message;
-                    const mtype = Object.keys(q)[0];
-                    if (mtype === 'imageMessage' || mtype === 'videoMessage') {
-                        const buffer = await downloadMediaMessage({ message: q }, 'buffer', {}, { logger: pino({level:'silent'}), reuploadRequest: sock.updateMediaMessage });
-                        await sock.sendMessage(from, { sticker: buffer }, { quoted: msg });
-                    } else await sock.sendMessage(from, { text: '❌ Réponds à une image/vidéo' }, { quoted: msg });
-                }
-                if (command === 'toimg') {
-                    const q = quoted;
-                    if (q?.stickerMessage) {
-                        const buffer = await downloadMediaMessage({ message: q }, 'buffer', {}, { logger: pino({level:'silent'}), reuploadRequest: sock.updateMediaMessage });
-                        await sock.sendMessage(from, { image: buffer, caption: '✅ Sticker -> Image' }, { quoted: msg });
-                    } else await sock.sendMessage(from, { text: '❌ Réponds à un sticker' }, { quoted: msg });
-                }
-            } catch(e){ console.error(e); }
-        }
-    });
-    return sock;
-}
-
-app.get('/api/status', (req,res) => { res.json({ total: Object.keys(sessions).length, bots: Object.keys(sessions), uptime: process.uptime() }); });
-app.post('/api/pair', async (req,res) => {
-    try {
-        const num = getNumber(req.body.number);
-        if (!num) return res.status(400).json({ error: 'Numéro invalide' });
-        let sock = sessions[num]?.sock;
-        if (!sock) sock = await startSession(num);
-        await sleep(2000);
-        const code = await sock.requestPairingCode(num);
-        res.json({ code, number: num });
-    } catch(e){ res.status(500).json({ error: e.message }); }
-});
-app.listen(PORT, () => console.log(`🚀 Port ${PORT} - ANTILINK AUTO ON`));
-if (fs.existsSync(SESSIONS_DIR)) {
-  fs.readdirSync(SESSIONS_DIR).forEach(n => { if (/^\d+$/.test(n)) startSession(n).catch(()=>{}); });
-    }
+                if (command === 'antivv') { if (!isOwner) return; sessions[number].antivv = args === 'on'; await sock.sendMessage(from, { text: `Anti
