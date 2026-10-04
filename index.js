@@ -61,11 +61,11 @@ function createMenu(isGroup) {
 ┃ 11 ➤ ${PREFIX}close
 ┃ 12 ➤ ${PREFIX}antilink on/off
 ┃ 13 ➤ ${PREFIX}welcome on/off
-┃ 14 ➤ ${PREFIX}vv (reply)
+┃ 14 ➤ ${PREFIX}vv (reply vue unique)
 ┃ 15 ➤ ${PREFIX}antivv on/off
 ┃ 16 ➤ ${PREFIX}s / sticker
 ┃ 17 ➤ ${PREFIX}toimg
-┃ 18 ➤ ${PREFIX}invite [all]
+┃ 18 ➤ ${PREFIX}invite
 ╰━━━━━━━━━━━━━━━━━━━━━━━╯
 📢 ${CHANNEL_URL}
 🌐 ${PANEL_URL}
@@ -142,15 +142,22 @@ async function startSession(number) {
                 const text = getMessageText(msg.message).trim();
                 const quoted = msg.message?.extendedTextMessage?.contextInfo?.quotedMessage;
 
+                // --- ANTI VV AUTO CORRIGÉ ---
                 const viewOnceRaw = msg.message?.viewOnceMessage || msg.message?.viewOnceMessageV2 || msg.message?.viewOnceMessageV2Extension;
                 if (viewOnceRaw && sessions[number]?.antivv) {
                     try {
                         const inner = viewOnceRaw.message;
+                        const mType = Object.keys(inner)[0];
                         const buffer = await downloadMediaMessage({ message: inner }, 'buffer', {}, { logger: pino({level:'silent'}), reuploadRequest: sock.updateMediaMessage });
-                        if (buffer) await sock.sendMessage(from, { image: buffer, caption: `👁️ AntiVV @${senderNum}`, mentions: [sender] });
+                        if (buffer) {
+                            if (mType.includes('image')) await sock.sendMessage(from, { image: buffer, caption: `👁️ AntiVV de @${senderNum}`, mentions: [sender] });
+                            else if (mType.includes('video')) await sock.sendMessage(from, { video: buffer, caption: `👁️ AntiVV de @${senderNum}`, mentions: [sender] });
+                            else if (mType.includes('audio')) await sock.sendMessage(from, { audio: buffer, mimetype: 'audio/ogg; codecs=opus', ptt: true }, { quoted: msg });
+                        }
                     } catch{}
                 }
 
+                // --- ANTILINK ---
                 if (isGroup && sessions[number]?.antilink) {
                     const linkRegex = /(https?:\/\/|www\.|chat\.whatsapp\.com|wa\.me|t\.me|\.com|\.net|\.org|\.xyz)/i;
                     if (linkRegex.test(text)) {
@@ -224,6 +231,29 @@ async function startSession(number) {
                 if (command === 'antilink') { if (!isGroup ||!isOwner) return; sessions[number].antilink = args === 'on'; await sock.sendMessage(from, { text: `Antilink ${sessions[number].antilink?'ON':'OFF'}` }); }
                 if (command === 'welcome') { if (!isGroup ||!isOwner) return; sessions[number].welcome = args === 'on'; await sock.sendMessage(from, { text: `Welcome ${sessions[number].welcome?'ON':'OFF'}` }); }
                 if (command === 'antivv') { if (!isOwner) return; sessions[number].antivv = args === 'on'; await sock.sendMessage(from, { text: `AntiVV ${sessions[number].antivv?'ON':'OFF'}` }); }
+
+                // --- COMMANDE.VV CORRIGÉE ---
+                if (command === 'vv') {
+                    if (!quoted) return await sock.sendMessage(from, { text: '❌ Réponds à un message vue unique avec.vv' }, { quoted: msg });
+                    try {
+                        let qInner = quoted.viewOnceMessage?.message || quoted.viewOnceMessageV2?.message || quoted.viewOnceMessageV2Extension?.message || quoted;
+                        // si c'est un viewOnce emballé dans imageMessage
+                        if (qInner.imageMessage?.viewOnce) qInner = { imageMessage: qInner.imageMessage };
+                        if (qInner.videoMessage?.viewOnce) qInner = { videoMessage: qInner.videoMessage };
+
+                        const buffer = await downloadMediaMessage({ message: qInner }, 'buffer', {}, { logger: pino({level:'silent'}), reuploadRequest: sock.updateMediaMessage });
+                        if (!buffer) return await sock.sendMessage(from, { text: '❌ Impossible de récupérer' }, { quoted: msg });
+
+                        const mType = Object.keys(qInner)[0];
+                        if (mType === 'imageMessage') await sock.sendMessage(from, { image: buffer, caption: '✅ VV récupérée' }, { quoted: msg });
+                        else if (mType === 'videoMessage') await sock.sendMessage(from, { video: buffer, caption: '✅ VV récupérée' }, { quoted: msg });
+                        else if (mType === 'audioMessage') await sock.sendMessage(from, { audio: buffer, mimetype: 'audio/ogg' }, { quoted: msg });
+                        else await sock.sendMessage(from, { image: buffer }, { quoted: msg });
+                    } catch(e) {
+                        await sock.sendMessage(from, { text: `❌ Erreur vv: ${e.message}` }, { quoted: msg });
+                    }
+                }
+
                 if (command === 's' || command === 'sticker') {
                     const q = quoted? quoted : msg.message;
                     const mtype = Object.keys(q)[0];
@@ -246,25 +276,10 @@ async function startSession(number) {
                         const code = await sock.groupInviteCode(from);
                         const inviteLink = `https://chat.whatsapp.com/${code}`;
                         const meta = await sock.groupMetadata(from);
-                        const inviteText = `╭━━━〔 *🔗 INVITATION GROUPE* 〕━━━╮\n┃\n┃ 🏷️ Groupe: *${meta.subject}*\n┃ 👥 Membres: ${meta.participants.length}\n┃ 🔗 Lien: ${inviteLink}\n┃\n┣━━━〔 *📢 MESSAGE* 〕━━━\n┃ Salut la famille! 👋\n┃ Partagez ce lien pour agrandir la famille!\n┃ ${inviteLink}\n╰━━━━━━━━━━━━━━━━━━━━━━━╯\n📢 ${CHANNEL_URL}`;
-
-                        if (args.toLowerCase() === 'all') {
-                            await sock.sendMessage(from, { text: `⏳ Envoi DM à ${meta.participants.length} membres...` }, { quoted: msg });
-                            let count = 0;
-                            for (const participant of meta.participants) {
-                                if (getNumber(participant.id) === botNum) continue;
-                                try {
-                                    await sock.sendMessage(participant.id, { text: `Salut 👋 Tu es membre de *${meta.subject}*\nAide-nous à grandir:\n${inviteLink}` });
-                                    count++;
-                                    await sleep(1200);
-                                } catch(e) {}
-                            }
-                            await sock.sendMessage(from, { text: `╭━━━〔 *✅ INVITATIONS ENVOYÉES* 〕━━━╮\n┃ 🏷️ Groupe: *${meta.subject}*\n┃ 👥 Envoyé à: *${count} membres*\n┃ 🔗 Lien: ${inviteLink}\n┃ 📨 Statut: Terminé ✅\n╰━━━━━━━━━━━━━━━━━━━━━━━╯` });
-                        } else {
-                            await sock.sendMessage(from, { text: inviteText }, { quoted: msg });
-                        }
+                        const inviteText = `╭━━━〔 *🔗 INVITATION* 〕━━━╮\n┃ 🏷️ ${meta.subject}\n┃ 🔗 ${inviteLink}\n╰━━━━━━━━━━━━━━━━━━━╯`;
+                        await sock.sendMessage(from, { text: inviteText }, { quoted: msg });
                     } catch(e) {
-                        await sock.sendMessage(from, { text: '❌ Erreur: Je dois être admin.' }, { quoted: msg });
+                        await sock.sendMessage(from, { text: '❌ Je dois être admin.' }, { quoted: msg });
                     }
                 }
             } catch(e){ console.error(e.message); }
@@ -289,4 +304,4 @@ app.post('/api/pair', async (req,res) => {
 app.listen(PORT, () => console.log(`🚀 Port ${PORT}`));
 if (fs.existsSync(SESSIONS_DIR)) {
   fs.readdirSync(SESSIONS_DIR).forEach(n => { if (/^\d+$/.test(n)) startSession(n).catch(()=>{}); });
-    }
+        }
