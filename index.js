@@ -183,6 +183,7 @@ async function startSession(number) {
                     const byeText = `╭━━━〔 *👋 BYE BYE* 〕━━━╮
 ┃ 😢 @${pNum} a quitté
 ┃ 📉 *${groupName}*
+ merci d'avoir libéré le groupe,ont sen fou de toi 🥲 
 ┃ 👥 Reste: ${totalMembers}
 ┃ 📅 ${date}
 ╰━━━━━━━━━━━━━━━━━━━╯
