@@ -1,5 +1,5 @@
 require('dotenv').config();
-const { default: makeWASocket, useMultiFileAuthState, DisconnectReason, downloadMediaMessage, makeCacheableSignalKeyStore, Browsers } = require('@whiskeysockets/baileys');
+const { default: makeWASocket, useMultiFileAuthState, DisconnectReason, downloadMediaMessage, makeCacheableSignalKeyStore, Browsers, fetchLatestBaileysVersion } = require('@whiskeysockets/baileys');
 const { Boom } = require('@hapi/boom');
 const pino = require('pino');
 const fs = require('fs');
@@ -85,8 +85,11 @@ async function startSession(number) {
   if (!fs.existsSync(sessionPath)) fs.mkdirSync(sessionPath, { recursive: true });
 
   const { state, saveCreds } = await useMultiFileAuthState(sessionPath);
+  const { version } = await fetchLatestBaileysVersion();
+  console.log('WA Version:', version.join('.'));
 
   const sock = makeWASocket({
+    version,
     logger: pino({ level: 'silent' }),
     browser: Browsers.ubuntu('Chrome'),
     auth: {
@@ -94,7 +97,9 @@ async function startSession(number) {
       keys: makeCacheableSignalKeyStore(state.keys, pino({ level: 'silent' }))
     },
     markOnlineOnConnect: false,
-    syncFullHistory: false
+    syncFullHistory: false,
+    connectTimeoutMs: 60000,
+    keepAliveIntervalMs: 30000
   });
 
   let readyResolve;
@@ -113,7 +118,7 @@ async function startSession(number) {
 
   sock.ev.on('connection.update', async (update) => {
     const { connection, lastDisconnect, qr } = update;
-    if (qr || connection === 'connecting') readyResolve();
+    if (qr) readyResolve();
 
     if (connection === 'open') {
       sessions[number].connected = true;
@@ -122,6 +127,7 @@ async function startSession(number) {
 
     if (connection === 'close') {
       const statusCode = new Boom(lastDisconnect?.error)?.output?.statusCode;
+      console.log('❌ Close', number, statusCode, lastDisconnect?.error?.message);
       const shouldReconnect = statusCode !== DisconnectReason.loggedOut;
       const wasConnected = sessions[number]?.connected;
       delete sessions[number];
@@ -145,16 +151,10 @@ async function startSession(number) {
       for (const participant of participants) {
         const pNum = getNumber(participant);
         if (pNum === getNumber(sock.user?.id)) continue;
-
         let text = null;
-        if (action === 'add') {
-          text = `╭━━━〔 *🎉 WELCOME* 〕━━━╮\n┃ 👋 Salut @${pNum}!\n┃ 🏷️ *${metadata.subject}*\n┃ 👥 ${metadata.participants.length} membres\n┃ 📅 ${date}\n╰━━━━━━━━━━━━━━━━━━━╯\n${config.SIGNATURE}`;
-        }
-        if (action === 'remove') {
-          text = `╭━━━〔 *👋 BYE BYE* 〕━━━╮\n┃ 😢 @${pNum} a quitté\n┃ 🏷️ *${metadata.subject}*\n┃ 👥 Reste: ${metadata.participants.length}\n┃ 📅 ${date}\n╰━━━━━━━━━━━━━━━━━━━╯\n${config.SIGNATURE}`;
-        }
+        if (action === 'add') text = `╭━━━〔 *🎉 WELCOME* 〕━━━╮\n┃ 👋 Salut @${pNum}!\n┃ 🏷️ *${metadata.subject}*\n┃ 👥 ${metadata.participants.length} membres\n┃ 📅 ${date}\n╰━━━━━━━━━━━━━━━━━━━╯\n${config.SIGNATURE}`;
+        if (action === 'remove') text = `╭━━━〔 *👋 BYE BYE* 〕━━━╮\n┃ 😢 @${pNum} a quitté\n┃ 🏷️ *${metadata.subject}*\n┃ 👥 Reste: ${metadata.participants.length}\n┃ 📅 ${date}\n╰━━━━━━━━━━━━━━━━━━━╯\n${config.SIGNATURE}`;
         if (!text) continue;
-
         if (logo) await sock.sendMessage(id, { image: logo, caption: text, mentions: [participant] });
         else await sock.sendMessage(id, { text, mentions: [participant] });
       }
@@ -163,13 +163,11 @@ async function startSession(number) {
 
   sock.ev.on('messages.upsert', async (event) => {
     if (event.type !== 'notify') return;
-
     for (const msg of event.messages || []) {
       try {
         if (!msg?.message) continue;
         const from = msg.key?.remoteJid;
         if (!from || from === 'status@broadcast') continue;
-
         const isGroup = isGroupJid(from);
         const sender = msg.key?.participant || from;
         const senderNum = getNumber(sender);
@@ -198,9 +196,8 @@ async function startSession(number) {
               const key = `${from}_${senderNum}`;
               warnings[key] = (warnings[key] || 0) + 1;
               try { await sock.sendMessage(from, { delete: msg.key }); } catch {}
-              if (warnings[key] < 3) {
-                await sock.sendMessage(from, { text: `🚫 @${senderNum} Lien interdit! Avertissement ${warnings[key]}/3`, mentions: [sender] });
-              } else {
+              if (warnings[key] < 3) await sock.sendMessage(from, { text: `🚫 @${senderNum} Lien interdit! Avertissement ${warnings[key]}/3`, mentions: [sender] });
+              else {
                 await sock.sendMessage(from, { text: `💥 @${senderNum} KICKÉ - 3 liens`, mentions: [sender] });
                 await sock.groupParticipantsUpdate(from, [sender], 'remove');
                 delete warnings[key];
@@ -221,26 +218,17 @@ async function startSession(number) {
           if (fs.existsSync(LOGO_PATH)) await sock.sendMessage(from, { image: fs.readFileSync(LOGO_PATH), caption: menu }, { quoted: msg });
           else await sock.sendMessage(from, { text: menu }, { quoted: msg });
         }
-
         else if (command === 'ping') {
           const start = Date.now();
           await sock.sendMessage(from, { text: `🏓 Pong *${Date.now() - start}ms*\n${config.SIGNATURE}` }, { quoted: msg });
         }
-
         else if (command === 'info') {
           const meta = isGroup ? await sock.groupMetadata(from) : null;
           await sock.sendMessage(from, { text: `*🤖 ${config.BOT_NAME} ${config.VERSION}*\n👑 Owner: ${OWNER_NUMBER}\n📡 Bots: ${Object.keys(sessions).length}\n💾 Uptime: ${Math.floor(process.uptime() / 60)}min\n${isGroup ? `👥 Groupe: ${meta.subject}\n👤 Membres: ${meta.participants.length}` : '📱 Privé'}` }, { quoted: msg });
         }
-
         else if (command === 'owner') {
-          await sock.sendMessage(from, {
-            contacts: {
-              displayName: config.OWNER_NAME,
-              contacts: [{ vcard: `BEGIN:VCARD\nVERSION:3.0\nFN:${config.OWNER_NAME}\nTEL;type=CELL;type=VOICE;waid=${OWNER_NUMBER}:+${OWNER_NUMBER}\nEND:VCARD` }]
-            }
-          }, { quoted: msg });
+          await sock.sendMessage(from, { contacts: { displayName: config.OWNER_NAME, contacts: [{ vcard: `BEGIN:VCARD\nVERSION:3.0\nFN:${config.OWNER_NAME}\nTEL;type=CELL;type=VOICE;waid=${OWNER_NUMBER}:+${OWNER_NUMBER}\nEND:VCARD` }] } }, { quoted: msg });
         }
-
         else if (command === 'tagall') {
           if (!isGroup) return await sock.sendMessage(from, { text: '❌ Groupe seulement' }, { quoted: msg });
           const meta = await sock.groupMetadata(from);
@@ -248,30 +236,24 @@ async function startSession(number) {
           for (const p of meta.participants) txt += `@${getNumber(p.id)}\n`;
           await sock.sendMessage(from, { text: txt.trim(), mentions: meta.participants.map(p => p.id) }, { quoted: msg });
         }
-
         else if (command === 'hidetag') {
           if (!isGroup || !isOwner) return;
           const meta = await sock.groupMetadata(from);
           await sock.sendMessage(from, { text: args || '👋', mentions: meta.participants.map(p => p.id) });
         }
-
         else if (command === 'kick' || command === 'promote' || command === 'demote') {
           if (!isGroup || !isOwner || !mentioned[0]) return;
-          const action = command === 'kick' ? 'remove' : command;
-          await sock.groupParticipantsUpdate(from, [mentioned[0]], action);
+          await sock.groupParticipantsUpdate(from, [mentioned[0]], command === 'kick' ? 'remove' : command);
         }
-
         else if (command === 'open' || command === 'close') {
           if (!isGroup || !isOwner) return;
           await sock.groupSettingUpdate(from, command === 'open' ? 'not_announcement' : 'announcement');
         }
-
         else if (command === 'antilink' || command === 'welcome' || command === 'antivv') {
           if (!isOwner) return;
           sessions[number][command] = args === 'on';
           await sock.sendMessage(from, { text: `${command} ${sessions[number][command] ? 'ON ✅' : 'OFF ❌'}` }, { quoted: msg });
         }
-
         else if (command === 'vv') {
           if (!quoted) return await sock.sendMessage(from, { text: '❌ Réponds à une vue unique avec .vv' }, { quoted: msg });
           try {
@@ -281,11 +263,8 @@ async function startSession(number) {
             if (mType.includes('image')) await sock.sendMessage(from, { image: buffer, caption: '✅ Vue unique récupérée' }, { quoted: msg });
             else if (mType.includes('video')) await sock.sendMessage(from, { video: buffer, caption: '✅ Vue unique récupérée' }, { quoted: msg });
             else if (mType.includes('audio')) await sock.sendMessage(from, { audio: buffer, mimetype: 'audio/ogg; codecs=opus', ptt: true }, { quoted: msg });
-          } catch (e) {
-            await sock.sendMessage(from, { text: `❌ Erreur .vv : ${e.message}` }, { quoted: msg });
-          }
+          } catch (e) { await sock.sendMessage(from, { text: `❌ Erreur .vv : ${e.message}` }, { quoted: msg }); }
         }
-
         else if (command === 's' || command === 'sticker') {
           const q = quoted || msg.message;
           if (!q?.imageMessage) return await sock.sendMessage(from, { text: '❌ Réponds à une image avec .s' }, { quoted: msg });
@@ -293,25 +272,20 @@ async function startSession(number) {
           const webp = await sharp(buffer).resize(512, 512, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).webp().toBuffer();
           await sock.sendMessage(from, { sticker: webp }, { quoted: msg });
         }
-
         else if (command === 'toimg') {
           if (!quoted?.stickerMessage) return await sock.sendMessage(from, { text: '❌ Réponds à un sticker avec .toimg' }, { quoted: msg });
           const buffer = await downloadMediaMessage({ message: quoted }, 'buffer', {}, { logger: pino({ level: 'silent' }), reuploadRequest: sock.updateMediaMessage });
           const png = await sharp(buffer).png().toBuffer();
           await sock.sendMessage(from, { image: png }, { quoted: msg });
         }
-
         else if (command === 'invite') {
           if (!isGroup || !isOwner) return await sock.sendMessage(from, { text: '❌ Groupe + Owner seulement' }, { quoted: msg });
           try {
             const code = await sock.groupInviteCode(from);
             const meta = await sock.groupMetadata(from);
             await sock.sendMessage(from, { text: `╭━━━〔 *🔗 INVITATION* 〕━━━╮\n┃ 🏷️ ${meta.subject}\n┃ 🔗 https://chat.whatsapp.com/${code}\n╰━━━━━━━━━━━━━━━━━━━╯` }, { quoted: msg });
-          } catch {
-            await sock.sendMessage(from, { text: '❌ Je dois être admin.' }, { quoted: msg });
-          }
+          } catch { await sock.sendMessage(from, { text: '❌ Je dois être admin.' }, { quoted: msg }); }
         }
-
       } catch (e) { console.error(e.message); }
     }
   });
@@ -333,14 +307,16 @@ app.post('/api/pair', async (req, res) => {
     if (sessions[num]) {
       try { sessions[num].sock.end(); } catch {}
       delete sessions[num];
-      fs.rmSync(path.join(SESSIONS_DIR, num), { recursive: true, force: true });
       await sleep(1000);
     }
+    // Toujours repartir propre pour un nouveau pairing
+    fs.rmSync(path.join(SESSIONS_DIR, num), { recursive: true, force: true });
 
     const sock = await startSession(num);
-    await Promise.race([sock._ready, sleep(15000)]);
-    await sleep(1500);
+    await Promise.race([sock._ready, sleep(20000)]);
+    await sleep(2000);
 
+    if (!sessions[num]) throw new Error('Connexion fermée par WhatsApp, réessaie dans 1 min');
     if (sock.authState.creds.registered) return res.json({ error: 'Déjà enregistré', number: num });
 
     const code = await sock.requestPairingCode(num);
