@@ -8,7 +8,7 @@ module.exports = {
     MODE: 'public',
     LOGO_PATH: './logo.jpg',
     PING_BANNER: 'https://i.ibb.co/0yXk3vL/ping-banner.jpg',
-    SESSION_DIR: './session',
+    SESSION_DIR: './sessions',
     WELCOME_DEFAULT: true,
     ANTILINK_DEFAULT: false
 }
